@@ -9,16 +9,21 @@ public class PlayerInteraction : MonoBehaviour
 
     [Header("Nail Hold")]
     public float nailHoldTime = 2f;
-    public Image holdProgressImage;   // опционально
+    public Image holdProgressImage;   // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
     private Nail currentNail;
     private float holdTimer = 0f;
     private bool holding = false;
 
+    private GeneratorWires activeWires;
+
     void Update()
     {
+        if (InventoryUI.IsModal || (activeWires != null && activeWires.IsOpen))
+            return;
+
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-        bool hasHit = Physics.Raycast(ray, out RaycastHit hit, range);
+        bool hasHit = GeneratorWires.RaycastInteraction(ray, range, out RaycastHit hit);
 
         Nail nailHit = hasHit ? hit.collider.GetComponentInParent<Nail>() : null;
 
@@ -53,7 +58,7 @@ public class PlayerInteraction : MonoBehaviour
                     if (currentNail.owner != null && currentNail.owner.CanPullNail(currentNail))
                         currentNail.Pull();
                     else
-                        Debug.Log("Заколочено. Нужен лом.");
+                        Debug.Log("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ.");
 
                     ResetHold();
                 }
@@ -84,6 +89,14 @@ public class PlayerInteraction : MonoBehaviour
 
     void HandleInstantInteraction(RaycastHit hit)
     {
+        GeneratorWires wires = hit.collider.GetComponentInParent<GeneratorWires>();
+        if (wires != null)
+        {
+            if (wires.TryOpen(GetComponentInParent<PlayerMovement>(), playerCamera))
+                activeWires = wires;
+            return;
+        }
+
         DoorController door = hit.collider.GetComponentInParent<DoorController>();
         if (door != null) { door.Interact(); return; }
 
