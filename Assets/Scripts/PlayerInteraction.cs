@@ -1,0 +1,93 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PlayerInteraction : MonoBehaviour
+{
+    [Header("Ray")]
+    public float range = 3f;
+    public Camera playerCamera;
+
+    [Header("Nail Hold")]
+    public float nailHoldTime = 2f;
+    public Image holdProgressImage;   // опционально
+
+    private Nail currentNail;
+    private float holdTimer = 0f;
+    private bool holding = false;
+
+    void Update()
+    {
+        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+        bool hasHit = Physics.Raycast(ray, out RaycastHit hit, range);
+
+        Nail nailHit = hasHit ? hit.collider.GetComponentInParent<Nail>() : null;
+
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            if (nailHit != null && !nailHit.isPulled)
+            {
+                currentNail = nailHit;
+                holdTimer = 0f;
+                holding = true;
+            }
+            else if (hasHit)
+            {
+                HandleInstantInteraction(hit);
+            }
+        }
+
+        if (holding && currentNail != null)
+        {
+            if (Input.GetKey(KeyCode.E))
+            {
+                holdTimer += Time.deltaTime;
+
+                if (holdProgressImage != null)
+                {
+                    holdProgressImage.gameObject.SetActive(true);
+                    holdProgressImage.fillAmount = holdTimer / nailHoldTime;
+                }
+
+                if (holdTimer >= nailHoldTime)
+                {
+                    if (currentNail.owner != null && currentNail.owner.CanPullNail(currentNail))
+                        currentNail.Pull();
+                    else
+                        Debug.Log("Заколочено. Нужен лом.");
+
+                    ResetHold();
+                }
+            }
+            else
+            {
+                ResetHold();
+            }
+        }
+        else
+        {
+            if (holdProgressImage != null)
+                holdProgressImage.gameObject.SetActive(false);
+        }
+    }
+
+    void ResetHold()
+    {
+        holding = false;
+        currentNail = null;
+        holdTimer = 0f;
+        if (holdProgressImage != null)
+        {
+            holdProgressImage.fillAmount = 0f;
+            holdProgressImage.gameObject.SetActive(false);
+        }
+    }
+
+    void HandleInstantInteraction(RaycastHit hit)
+    {
+        DoorController door = hit.collider.GetComponentInParent<DoorController>();
+        if (door != null) { door.Interact(); return; }
+
+        Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
+        if (interactable != null) { interactable.OnInteract(); return; }
+    }
+}
