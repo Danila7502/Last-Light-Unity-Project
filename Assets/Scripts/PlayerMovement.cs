@@ -9,45 +9,86 @@ public class PlayerMovement : MonoBehaviour
     public float jumpHeight = 1.2f;
     public Transform cameraHolder;
 
+    [SerializeField] private float crouchHeight = 1.05f;
+    [SerializeField] private float crouchSpeed = 2f;
+
     private CharacterController controller;
     private Vector3 velocity;
-    private bool isGrounded;
-    private float xRotation = 0f;
+    private float xRotation;
+    private float standingHeight;
+    private Vector3 standingCenter;
+    private float standingCameraY;
+    private bool crouching;
 
-    void Start()
+    private void Start()
     {
         controller = GetComponent<CharacterController>();
+        standingHeight = controller.height;
+        standingCenter = controller.center;
+        standingCameraY = cameraHolder.localPosition.y;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
-    void Update()
+    private void Update()
     {
-        // Мышь
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
-
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        xRotation = Mathf.Clamp(xRotation - mouseY, -90f, 90f);
 
         cameraHolder.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
         transform.Rotate(Vector3.up * mouseX);
+        UpdateCrouch();
 
-        // Движение
-        isGrounded = controller.isGrounded;
+        bool isGrounded = controller.isGrounded;
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
         Vector3 move = transform.right * x + transform.forward * z;
-        controller.Move(move * walkSpeed * Time.deltaTime);
+        controller.Move(move * (crouching ? crouchSpeed : walkSpeed) * Time.deltaTime);
 
-        // Гравитация и прыжок
-        if (isGrounded && velocity.y < 0)
+        if (isGrounded && velocity.y < 0f)
             velocity.y = -2f;
-
-        if (Input.GetButtonDown("Jump") && isGrounded)
+        if (Input.GetButtonDown("Jump") && isGrounded && !crouching)
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         velocity.y += gravity * Time.deltaTime;
         controller.Move(velocity * Time.deltaTime);
+    }
+
+    private void UpdateCrouch()
+    {
+        bool held = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        SetCrouching(held || (crouching && !CanStand()));
+
+        Vector3 eye = cameraHolder.localPosition;
+        float target = standingCameraY - (standingHeight - controller.height);
+        eye.y = Mathf.MoveTowards(eye.y, target, 4f * Time.deltaTime);
+        cameraHolder.localPosition = eye;
+    }
+
+    private void SetCrouching(bool next)
+    {
+        if (next == crouching)
+            return;
+
+        crouching = next;
+        controller.height = crouching ? Mathf.Clamp(crouchHeight, controller.radius * 2f, standingHeight) : standingHeight;
+        controller.center = standingCenter - Vector3.up * ((standingHeight - controller.height) * 0.5f);
+    }
+
+    private bool CanStand()
+    {
+        float radius = controller.radius;
+        Vector3 start = transform.TransformPoint(controller.center + Vector3.up * (controller.height * 0.5f - radius));
+        Vector3 end = transform.TransformPoint(standingCenter + Vector3.up * (standingHeight * 0.5f - radius));
+        float clearance = Mathf.Max(0.01f, radius - controller.skinWidth * 0.5f);
+        float worldRadius = clearance * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+        foreach (Collider hit in Physics.OverlapCapsule(start, end, worldRadius, Physics.AllLayers,
+            QueryTriggerInteraction.Ignore))
+        {
+            if (hit != controller && !hit.transform.IsChildOf(transform))
+                return false;
+        }
+        return true;
     }
 }

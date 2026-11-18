@@ -2,22 +2,27 @@ using UnityEngine;
 
 public class Interactable : MonoBehaviour
 {
-    public string itemName = "Предмет";
-    public string description = "Описание";
+    public string itemName = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ";
+    public string description = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ";
     public Item item;           // ScriptableObject
     public bool isPickup = false;
-    public string promptText = "Нажмите E";
+    public string promptText = "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ E";
 
-    public void OnInteract()
+    public virtual string GetPrompt() => item != null && !string.IsNullOrWhiteSpace(item.noteText)
+        ? "РќР°Р¶РјРёС‚Рµ E вЂ” РїСЂРѕС‡РёС‚Р°С‚СЊ Р·Р°РїРёСЃРєСѓ" : promptText;
+
+    public virtual void OnInteract()
     {
         if (isPickup && item != null)
         {
+            if (Inventory.Instance == null) return;
             Inventory.Instance.AddItem(item);
-            Debug.Log($"Подобрано: {item.itemName}");
+            InventoryUI.Read(item);
+            Debug.Log($"пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: {item.itemName}");
             Destroy(gameObject);
             return;
         }
 
-        Debug.Log($"Взаимодействие: {itemName} — {description}");
+        Debug.Log($"пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: {itemName} пїЅ {description}");
     }
 }

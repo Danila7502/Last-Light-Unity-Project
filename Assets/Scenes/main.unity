@@ -7625,8 +7625,19 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1423644963}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1423644964}
   m_SourcePrefab: {fileID: 100100000, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
+--- !u!1 &1423644962 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
+  m_PrefabInstance: {fileID: 377478813}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &382437150
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29378,6 +29389,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1055838207}
   m_SourcePrefab: {fileID: 100100000, guid: 8c956e0c0d44c8c4eaab57617f1bc325, type: 3}
+--- !u!4 &1342332534 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8c956e0c0d44c8c4eaab57617f1bc325, type: 3}
+  m_PrefabInstance: {fileID: 1342332533}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1342811903
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29447,6 +29463,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 38f499908819ea649852fa6cad05f23a, type: 3}
+--- !u!4 &1342811904 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 38f499908819ea649852fa6cad05f23a, type: 3}
+  m_PrefabInstance: {fileID: 1342811903}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1345816947
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30975,6 +30996,54 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1423644960}
   m_SourcePrefab: {fileID: 100100000, guid: 7a8077ade2e63f841a62f8074663493e, type: 3}
+--- !u!114 &1423644963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423644962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10671a9c80114d5b989ecbd76fe404d2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  requiredWires: {fileID: 11400000, guid: cc64e81ac9ad9334aaf51c4cd002c95a, type: 2}
+  crosshair: {fileID: 161021894}
+  housingCollider: {fileID: 1055838207}
+  onWiresConnected:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1423644964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423644962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b5c6012ac924bb280dcab3c21bec5ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  repairPart: {fileID: 11400000, guid: b0e89fd25bb31ad4091791336497528e, type: 2}
+  partModel: {fileID: 919132149155446097, guid: e9f69dbc7a09ece4b96dbff32cf62bca, type: 3}
+  motor: {fileID: 1342332534}
+  lever: {fileID: 1342811904}
+  televisionScreen: {fileID: 1894736489}
+  poweredLights:
+  - {fileID: 228330593}
+  - {fileID: 250719339}
+  - {fileID: 440101713}
+  - {fileID: 1166296198}
+  - {fileID: 1176883135}
+  - {fileID: 1202200627}
+  - {fileID: 1266614299}
+  - {fileID: 1714593768}
+  - {fileID: 1725721981}
+  onStarted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1423644958 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5148817236446094103, guid: 7a8077ade2e63f841a62f8074663493e, type: 3}
@@ -42993,6 +43062,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bf71b9fe043c69f4db555d5cd34d025f, type: 3}
+--- !u!23 &1894736489 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 23108627451210414, guid: bf71b9fe043c69f4db555d5cd34d025f, type: 3}
+  m_PrefabInstance: {fileID: 1894736488}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1902889993
 PrefabInstance:
   m_ObjectHideFlags: 0

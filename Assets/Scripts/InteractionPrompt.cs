@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using TMPro;
 
 public class InteractionPrompt : MonoBehaviour
@@ -9,9 +9,15 @@ public class InteractionPrompt : MonoBehaviour
 
     void Update()
     {
+        if (InventoryUI.IsModal)
+        {
+            promptText.enabled = false;
+            return;
+        }
+
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (GeneratorWires.RaycastInteraction(ray, range, out RaycastHit hit))
         {
             // --- 1. Гвоздь (проверяем ПЕРВЫМ, до DoorController) ---
             Nail nail = hit.collider.GetComponentInParent<Nail>();
@@ -27,11 +33,24 @@ public class InteractionPrompt : MonoBehaviour
                 return;
             }
 
+            GeneratorWires wires = hit.collider.GetComponentInParent<GeneratorWires>();
+            if (wires != null)
+            {
+                if (wires.IsComplete)
+                    promptText.text = "Провода подключены";
+                else if (!wires.HasRequiredWires)
+                    promptText.text = "Сначала подберите провода для генератора";
+                else
+                    promptText.text = "Нажмите E — чинить щиток";
+                promptText.enabled = !wires.IsOpen;
+                return;
+            }
+
             // --- 2. Обычный предмет ---
             Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
             if (interactable != null)
             {
-                promptText.text = interactable.promptText;
+                promptText.text = interactable.GetPrompt();
                 promptText.enabled = true;
                 return;
             }
