@@ -10,9 +10,11 @@ public class GeneratorRepair : MonoBehaviour
     [SerializeField] private Transform motor;
     [SerializeField] private Transform lever;
     [SerializeField] private Renderer televisionScreen;
-    [SerializeField] private Light[] poweredLights;
+    [SerializeField] private Light[] poweredLights = System.Array.Empty<Light>();
+    [SerializeField] private Renderer[] poweredBulbs;
     [SerializeField] private UnityEvent onStarted = new UnityEvent();
 
+    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
     private GeneratorWires wires;
     private GameObject mountedPart;
     private BoxCollider socketTarget;
@@ -24,6 +26,11 @@ public class GeneratorRepair : MonoBehaviour
 
     public bool PartInstalled { get; private set; }
     public bool IsRunning { get; private set; }
+
+    private void Awake()
+    {
+        SetPower(false);
+    }
 
     private void Start()
     {
@@ -70,7 +77,6 @@ public class GeneratorRepair : MonoBehaviour
         leverTarget = CreateTarget("Пусковой рычаг", handle,
             handle.TransformPoint(gripBounds.center) + outward * 0.025f, handle.rotation,
             gripSize, LeverPrompt, PullLever);
-        SetPower(false);
     }
 
     private void MatchPickupScale()
@@ -227,12 +233,25 @@ public class GeneratorRepair : MonoBehaviour
 
     private void SetPower(bool enabled)
     {
-        if (poweredLights == null)
-            return;
         foreach (Light lamp in poweredLights)
         {
             if (lamp != null)
                 lamp.enabled = enabled;
+        }
+
+        if (poweredBulbs == null || poweredBulbs.Length == 0)
+            return;
+
+        var properties = new MaterialPropertyBlock();
+        foreach (Renderer bulb in poweredBulbs)
+        {
+            if (bulb == null || bulb.sharedMaterial == null || !bulb.sharedMaterial.HasProperty(EmissionColorId))
+                continue;
+
+            bulb.GetPropertyBlock(properties);
+            Color emission = enabled ? bulb.sharedMaterial.GetColor(EmissionColorId) : Color.black;
+            properties.SetColor(EmissionColorId, emission);
+            bulb.SetPropertyBlock(properties);
         }
     }
 }

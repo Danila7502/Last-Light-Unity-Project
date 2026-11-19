@@ -1708,6 +1708,16 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 69257917}
   m_SourcePrefab: {fileID: 100100000, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+--- !u!108 &2044200100 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 69257911}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2044200102 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 113122630693524848, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 69257911}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &69257912 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4300131081491030878, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
@@ -1779,6 +1789,8 @@ MonoBehaviour:
   minIntensity: 0
   maxIntensity: 10
   speed: 2
+  fillLight: {fileID: 2044200100}
+  bulb: {fileID: 2044200102}
 --- !u!1001 &76355945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4430,7 +4442,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 228330591}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.9169811, g: 0.86146575, b: 0.70417225, a: 1}
@@ -4746,7 +4758,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 250719337}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8415094, g: 0.79387677, b: 0.6589177, a: 1}
@@ -5340,6 +5352,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ac8efb728f1fb9b4092c4df591c827ca, type: 3}
+--- !u!4 &269745639 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2484921068739079471, guid: 3d385f6c684d0b34a8f9aa07dbfea90c, type: 3}
+  m_PrefabInstance: {fileID: 1347168716}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &270985408
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8206,6 +8223,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: StreetLampRound2A (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8217,6 +8242,21 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 419396656}
   m_SourcePrefab: {fileID: 100100000, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+--- !u!108 &2044200103 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 419396653}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &2044200104 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 419396653}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2044200105 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 113122630693524848, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 419396653}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &419396654 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4300131081491030878, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
@@ -8920,7 +8960,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 440101711}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8415094, g: 0.79387677, b: 0.6589177, a: 1}
@@ -13613,6 +13653,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: StreetLampRound2A
       objectReference: {fileID: 0}
+    - target: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13624,6 +13672,21 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 664122861}
   m_SourcePrefab: {fileID: 100100000, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+--- !u!108 &2044200106 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 664122858}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &2044200107 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 664122858}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2044200108 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 113122630693524848, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 664122858}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &664122859 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4300131081491030878, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
@@ -21688,7 +21751,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1031766165}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 0.87169814, g: 0.8214244, b: 0.6365041, a: 1}
@@ -23046,6 +23109,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: StreetLampRound2A (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23057,6 +23128,21 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1079615425}
   m_SourcePrefab: {fileID: 100100000, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+--- !u!108 &2044200109 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1079615422}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &2044200110 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1079615422}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2044200111 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 113122630693524848, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1079615422}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1079615423 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4300131081491030878, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
@@ -25374,7 +25460,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1166296196}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8415094, g: 0.79387677, b: 0.6589177, a: 1}
@@ -25581,7 +25667,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1176883133}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8415094, g: 0.79387677, b: 0.6589177, a: 1}
@@ -26271,7 +26357,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1202200625}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.9169811, g: 0.86146575, b: 0.70417225, a: 1}
@@ -27992,7 +28078,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1266614297}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -28674,7 +28760,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1310716681}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 0.87169814, g: 0.8214244, b: 0.6365041, a: 1}
@@ -29865,6 +29951,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3d385f6c684d0b34a8f9aa07dbfea90c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1696375413}
     - targetCorrespondingSourceObject: {fileID: -5568371526223589888, guid: 3d385f6c684d0b34a8f9aa07dbfea90c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1347168718}
@@ -31326,6 +31415,22 @@ MonoBehaviour:
   - {fileID: 1266614299}
   - {fileID: 1714593768}
   - {fileID: 1725721981}
+  - {fileID: 1031766167}
+  - {fileID: 1310716683}
+  - {fileID: 2118996589}
+  - {fileID: 2044200103}
+  - {fileID: 2044200104}
+  - {fileID: 2044200106}
+  - {fileID: 2044200107}
+  - {fileID: 2044200109}
+  - {fileID: 2044200110}
+  - {fileID: 2044200112}
+  - {fileID: 2044200113}
+  poweredBulbs:
+  - {fileID: 2044200105}
+  - {fileID: 2044200108}
+  - {fileID: 2044200111}
+  - {fileID: 2044200114}
   onStarted:
     m_PersistentCalls:
       m_Calls: []
@@ -38560,6 +38665,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: StreetLampRound2A (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -38571,6 +38684,21 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1694210139}
   m_SourcePrefab: {fileID: 100100000, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+--- !u!108 &2044200112 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 6703942919109676015, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1694210136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &2044200113 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 3593740734441989150, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1694210136}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2044200114 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 113122630693524848, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
+  m_PrefabInstance: {fileID: 1694210136}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1694210137 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4300131081491030878, guid: 120d7631bf5b4b94f8271411b1868e06, type: 3}
@@ -38627,6 +38755,25 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+--- !u!1 &1696375411 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3d385f6c684d0b34a8f9aa07dbfea90c, type: 3}
+  m_PrefabInstance: {fileID: 1347168716}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1696375413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696375411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbcac9649c532014fa7a631ed5d369a4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  upperDoor: {fileID: 269745639}
+  lowerDoor: {fileID: 1821895256}
 --- !u!1001 &1710134424
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38744,7 +38891,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1714593766}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -39190,7 +39337,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1725721979}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.87169814, g: 0.8489612, b: 0.7812389, a: 1}
@@ -41290,6 +41437,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 8.82285, y: 2, z: 19.92885}
   m_Center: {x: 0.00000007958089, y: -0.000007618791, z: 5.340582}
+--- !u!4 &1821895256 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3316992658331686828, guid: 3d385f6c684d0b34a8f9aa07dbfea90c, type: 3}
+  m_PrefabInstance: {fileID: 1347168716}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1826621939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46647,7 +46799,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2118996587}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
