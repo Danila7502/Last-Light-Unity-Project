@@ -17,6 +17,8 @@ public class DoorController : MonoBehaviour
     public AudioClip lockedSound;
     public AudioClip unlockSound;
 
+    public bool IsOpen => isOpen;
+
     private bool isOpen = false;
     private Quaternion closedRotation;
     private Quaternion openRotation;
