@@ -9,6 +9,14 @@ public class InteractionPrompt : MonoBehaviour
 
     void Update()
     {
+        // --- ДОБАВИТЬ ЭТУ СТРОКУ ---
+        if (KeypadController.IsPanelOpen)
+        {
+            promptText.enabled = false;
+            return;
+        }
+        // ---------------------------
+
         if (InventoryUI.IsModal)
         {
             promptText.enabled = false;
@@ -43,6 +51,33 @@ public class InteractionPrompt : MonoBehaviour
                 else
                     promptText.text = "Нажмите E — чинить щиток";
                 promptText.enabled = !wires.IsOpen;
+                return;
+            }
+
+            // --- Проверка на Кодовый Замок ---
+            KeypadController keypad = hit.collider.GetComponentInParent<KeypadController>();
+            if (keypad != null)
+            {
+                CrateLid lid = keypad.GetComponentInParent<CrateLid>();
+                if (lid != null && lid.isUnlocked)
+                    promptText.text = "Ящик открыт";
+                else
+                    promptText.text = "Нажмите E — ввести код";
+
+                promptText.enabled = true;
+                return;
+            }
+
+            // --- Проверка на Ящик (для текста "Неверный код") ---
+            CrateLid crateLid = hit.collider.GetComponentInParent<CrateLid>();
+            if (crateLid != null)
+            {
+                if (crateLid.isUnlocked)
+                    promptText.text = "Ящик открыт";
+                else
+                    promptText.text = "Неверный код";
+
+                promptText.enabled = true;
                 return;
             }
 

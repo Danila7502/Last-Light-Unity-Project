@@ -28,6 +28,20 @@ public class CrosshairController : MonoBehaviour
                 return;
             }
 
+
+            //  одовый замок
+            if (hit.collider.GetComponentInParent<KeypadController>() != null)
+            {
+                crosshairImage.color = interactColor;
+                return;
+            }
+
+            // ящик
+            if (hit.collider.GetComponentInParent<CrateLid>() != null)
+            {
+                crosshairImage.color = interactColor;
+                return;
+            }
             // ќбычный предмет
             if (hit.collider.GetComponentInParent<Interactable>() != null)
             {

@@ -97,6 +97,14 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
+        // --- Кодовый замок ---
+        KeypadController keypad = hit.collider.GetComponentInParent<KeypadController>();
+        if (keypad != null)
+        {
+            keypad.OpenKeypad();
+            return;
+        }
+
         DoorController door = hit.collider.GetComponentInParent<DoorController>();
         if (door != null) { door.Interact(); return; }
 
