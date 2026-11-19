@@ -39,6 +39,7 @@ public class GeneratorRepair : MonoBehaviour
         mountedPart = Instantiate(partModel, motor, false);
         mountedPart.name = "Установленная деталь генератора";
         mountedPart.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        mountedPart.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         MatchPickupScale();
         var partMesh = mountedPart.GetComponentInChildren<Renderer>();
         // Opening measured on the front of generator_motor.blend, relative to the terminal panel.
