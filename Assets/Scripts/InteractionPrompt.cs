@@ -55,11 +55,16 @@ public class InteractionPrompt : MonoBehaviour
             }
 
             // --- Проверка на Кодовый Замок ---
+            if (KeypadController.IsPanelOpen)
+            {
+                promptText.enabled = false;
+                return;
+            }
+
             KeypadController keypad = hit.collider.GetComponentInParent<KeypadController>();
             if (keypad != null)
             {
-                CrateLid lid = keypad.GetComponentInParent<CrateLid>();
-                if (lid != null && lid.isUnlocked)
+                if (keypad.linkedLid != null && keypad.linkedLid.isUnlocked)
                     promptText.text = "Ящик открыт";
                 else
                     promptText.text = "Нажмите E — ввести код";
@@ -68,7 +73,7 @@ public class InteractionPrompt : MonoBehaviour
                 return;
             }
 
-            // --- Проверка на Ящик (для текста "Неверный код") ---
+            // --- Проверка на Ящик (текст "Неверный код") ---
             CrateLid crateLid = hit.collider.GetComponentInParent<CrateLid>();
             if (crateLid != null)
             {
