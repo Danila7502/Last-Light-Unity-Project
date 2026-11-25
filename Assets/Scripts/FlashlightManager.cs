@@ -6,7 +6,7 @@ public class FlashlightManager : MonoBehaviour
     public string itemName = "Фонарик"; // Должно совпадать с именем в ScriptableObject
 
     [Header("Объекты в руке игрока")]
-    public GameObject flashlightModelInHand; // Модель фонарика, прикрепленная к камере/руке
+    public GameObject flashlightModelInHand; // Модель фонарика в руке
     public Light flashlightBeam;             // Источник света (Spot Light)
 
     [Header("Звук")]
@@ -15,12 +15,21 @@ public class FlashlightManager : MonoBehaviour
 
     private bool isTurnedOn = false;
 
+    // --- ДОБАВЛЕННЫЙ МЕТОД ---
+    void Start()
+    {
+        // Гарантированно выключаем фонарик при старте игры, 
+        // даже если в редакторе стоит галочка активности
+        SetFlashlightState(false);
+    }
+    // -------------------------
+
     void Update()
     {
         // Проверяем, есть ли фонарик в инвентаре
         if (Inventory.Instance != null && Inventory.Instance.HasItem(itemName))
         {
-            // Реагируем на нажатие L только если инвентарь/меню не открыты
+            // Реагируем на нажатие L только если меню не открыто
             if (!InventoryUI.IsModal && Input.GetKeyDown(KeyCode.L))
             {
                 ToggleFlashlight();
@@ -28,7 +37,8 @@ public class FlashlightManager : MonoBehaviour
         }
         else
         {
-            // Если фонарик выкинули или потеряли (гипотетически), выключаем его
+            // Если фонарика нет в инвентаре (например, мы его еще не подобрали), 
+            // он должен быть гарантированно выключен
             if (isTurnedOn)
             {
                 SetFlashlightState(false);
@@ -60,7 +70,7 @@ public class FlashlightManager : MonoBehaviour
         }
     }
 
-    // Публичный метод, чтобы другие скрипты могли принудительно выключить фонарик (например, при смерти)
+    // Публичный метод на случай, если нужно принудительно выключить фонарик из другого скрипта
     public void ForceTurnOff()
     {
         isTurnedOn = false;
