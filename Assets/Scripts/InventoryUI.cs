@@ -125,12 +125,19 @@ public class InventoryUI : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
         float width = Screen.width / scale;
         float height = Screen.height / scale;
+
         if (reading != null)
             DrawNote(width, height);
         else if (showingBag)
             DrawBag(width, height);
         else
             DrawBelt(width, height);
+
+        if (Inventory.Instance.HasItem("Фонарик"))
+        {
+            GUI.Label(new Rect(20f, 20f, 400f, 30f), "Чтобы включить фонарик, нажмите L", hint);
+        }
+
         GUI.matrix = previous;
     }
 
