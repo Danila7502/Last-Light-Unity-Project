@@ -7,8 +7,12 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 2f;
     public float gravity = -9.81f;
     public float jumpHeight = 1.2f;
-    public bool allowCrouch = true; // Разрешено ли приседать
     public Transform cameraHolder;
+
+    [Header("Урон от падения")]
+    public VignetteController vignetteController;  // Перетащи сюда DamageVignette
+    public float fallDamageThreshold = -12f;        // Скорость падения, с которой появляется эффект
+    public float fallDamageIntensity = 0.5f;        // Сила виньетки (0-1)
 
     [SerializeField] private float crouchHeight = 1.05f;
     [SerializeField] private float crouchSpeed = 2f;
@@ -20,6 +24,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 standingCenter;
     private float standingCameraY;
     private bool crouching;
+    private bool wasGrounded;  // Для отслеживания момента приземления
 
     private void Start()
     {
@@ -29,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
         standingCameraY = cameraHolder.localPosition.y;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        wasGrounded = controller.isGrounded;
     }
 
     private void Update()
@@ -42,6 +48,18 @@ public class PlayerMovement : MonoBehaviour
         UpdateCrouch();
 
         bool isGrounded = controller.isGrounded;
+        
+        // Проверяем приземление после падения
+        if (isGrounded && !wasGrounded && velocity.y < fallDamageThreshold)
+        {
+            if (vignetteController != null)
+            {
+                vignetteController.FlashDamage(Color.red, fallDamageIntensity, 0.5f);
+            }
+        }
+        
+        wasGrounded = isGrounded;
+
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
         Vector3 move = transform.right * x + transform.forward * z;
@@ -63,7 +81,7 @@ public class PlayerMovement : MonoBehaviour
             SetCrouching(false);
             return;
         }
-        
+
         bool held = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         SetCrouching(held || (crouching && !CanStand()));
 
@@ -98,4 +116,6 @@ public class PlayerMovement : MonoBehaviour
         }
         return true;
     }
+
+    public bool allowCrouch = true;
 }
