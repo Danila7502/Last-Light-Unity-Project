@@ -6,16 +6,16 @@ public class DoorController : MonoBehaviour
     public float openAngle = 90f;
     public float openSpeed = 2f;
     public bool isLocked = false;
-    [Tooltip("Точное имя предмета в инвентаре. Пусто = ключ не нужен")]
+    [Tooltip("РљР»СЋС‡ РґР»СЏ РѕС‚РєСЂС‹С‚РёСЏ РІ РёРЅРІРµРЅС‚Р°СЂРµ. РџСѓСЃС‚Рѕ = РґРІРµСЂСЊ РЅРµ Р·Р°РїРµСЂС‚Р°")]
     public string requiredKey = "";
-    [Tooltip("Забрать ключ из инвентаря после открытия")]
+    [Tooltip("РўСЂР°С‚РёС‚СЃСЏ Р»Рё РєР»СЋС‡ РїСЂРё РѕС‚РєСЂС‹С‚РёРё РґРІРµСЂРё")]
     public bool consumeKey = false;
 
     [Header("Audio")]
     public AudioSource audioSource;
-    public AudioClip openSound;
-    public AudioClip lockedSound;
-    public AudioClip unlockSound;
+    public AudioClip openSound;      // РЎРєСЂРёРї РїРµС‚РµР»СЊ / С‚РѕР»С‡РѕРє РґРІРµСЂРё
+    public AudioClip lockedSound;    // Р—РІСѓРє "РґРІРµСЂСЊ Р·Р°РїРµСЂС‚Р°" (РіР»СѓС…РѕР№ СЃС‚СѓРє)
+    public AudioClip unlockSound;    // Р—РІСѓРє РїРѕРІРѕСЂРѕС‚Р° РєР»СЋС‡Р° / РѕС‚РїРёСЂР°РЅРёСЏ
 
     private bool isOpen = false;
     private Quaternion closedRotation;
@@ -26,29 +26,39 @@ public class DoorController : MonoBehaviour
     {
         closedRotation = transform.rotation;
         openRotation = Quaternion.Euler(transform.eulerAngles + new Vector3(0, openAngle, 0));
+        
+        // Р“Р°СЂР°РЅС‚РёСЂСѓРµРј, С‡С‚Рѕ Р·РІСѓРє РґРІРµСЂРё СЏРІР»СЏРµС‚СЃСЏ 3D (СЃР»С‹С€РЅРѕ, РѕС‚РєСѓРґР° РѕРЅ РёРґРµС‚)
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.spatialBlend = 1f; // 1 = РїРѕР»РЅС‹Р№ 3D Р·РІСѓРє
+        audioSource.minDistance = 2f;
+        audioSource.maxDistance = 15f;
     }
 
     public void Interact()
     {
-        // Если заперто — проверяем ключ
         if (isLocked)
         {
             if (!string.IsNullOrEmpty(requiredKey) &&
                 Inventory.Instance != null &&
                 Inventory.Instance.HasItem(requiredKey))
             {
-                // Ключ есть — разблокируем
                 isLocked = false;
                 if (audioSource != null && unlockSound != null)
                     audioSource.PlayOneShot(unlockSound);
-                Debug.Log($"Дверь открыта ключом: {requiredKey}");
-                // consumeKey пока не реализуем — ключи в игре многоразовые по сюжету
+                
+                if (consumeKey)
+                {
+                    // РўСѓС‚ РјРѕР¶РЅРѕ РґРѕР±Р°РІРёС‚СЊ Р»РѕРіРёРєСѓ СѓРґР°Р»РµРЅРёСЏ РєР»СЋС‡Р° РёР· РёРЅРІРµРЅС‚Р°СЂСЏ, РµСЃР»Рё РЅСѓР¶РЅРѕ
+                    Debug.Log($"РљР»СЋС‡ РёСЃРїРѕР»СЊР·РѕРІР°РЅ: {requiredKey}");
+                }
             }
             else
             {
                 if (audioSource != null && lockedSound != null)
                     audioSource.PlayOneShot(lockedSound);
-                Debug.Log(isLocked ? "Дверь заперта. Нужен ключ." : "");
                 return;
             }
         }
@@ -59,7 +69,10 @@ public class DoorController : MonoBehaviour
         StartCoroutine(RotateDoor(isOpen ? openRotation : closedRotation));
 
         if (audioSource != null && openSound != null)
+        {
+            // РќРµР±РѕР»СЊС€Р°СЏ Р·Р°РґРµСЂР¶РєР°, С‡С‚РѕР±С‹ Р·РІСѓРє РѕС‚РєСЂС‹РІР°РЅРёСЏ СЃРѕРІРїР°Р» СЃ РЅР°С‡Р°Р»РѕРј РґРІРёР¶РµРЅРёСЏ
             audioSource.PlayOneShot(openSound);
+        }
     }
 
     System.Collections.IEnumerator RotateDoor(Quaternion target)

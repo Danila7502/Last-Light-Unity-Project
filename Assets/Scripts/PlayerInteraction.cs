@@ -47,6 +47,9 @@ public class PlayerInteraction : MonoBehaviour
             {
                 holdTimer += Time.deltaTime;
 
+                // Запускаем звук скрежета
+                currentNail.PlayPryingSound();
+
                 if (holdProgressImage != null)
                 {
                     holdProgressImage.gameObject.SetActive(true);
@@ -56,9 +59,9 @@ public class PlayerInteraction : MonoBehaviour
                 if (holdTimer >= nailHoldTime)
                 {
                     if (currentNail.owner != null && currentNail.owner.CanPullNail(currentNail))
-                        currentNail.Pull();
+                        currentNail.Pull(); // Тут скрежет остановится и сыграет "чпок"
                     else
-                        Debug.Log("����������. ����� ���.");
+                        Debug.Log("Невозможно. Нужен лом.");
 
                     ResetHold();
                 }
@@ -78,6 +81,11 @@ public class PlayerInteraction : MonoBehaviour
     void ResetHold()
     {
         holding = false;
+        // Останавливаем звук скрежета при отпускании кнопки
+        if (currentNail != null)
+        {
+            currentNail.StopPryingSound();
+        }
         currentNail = null;
         holdTimer = 0f;
         if (holdProgressImage != null)
