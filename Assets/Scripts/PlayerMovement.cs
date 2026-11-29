@@ -7,6 +7,7 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 2f;
     public float gravity = -9.81f;
     public float jumpHeight = 1.2f;
+    public bool allowCrouch = true; // Разрешено ли приседать
     public Transform cameraHolder;
 
     [SerializeField] private float crouchHeight = 1.05f;
@@ -57,6 +58,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateCrouch()
     {
+        if (!allowCrouch)
+        {
+            SetCrouching(false);
+            return;
+        }
+        
         bool held = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         SetCrouching(held || (crouching && !CanStand()));
 

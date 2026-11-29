@@ -3,36 +3,50 @@ using System.Collections;
 
 public class PlayerDrowning : MonoBehaviour
 {
-    [Header("Настройки")]
-    public float drowningTime = 3f;       // Время до утопления
-    public float sinkSpeed = 2f;          // Скорость погружения
-    public Transform respawnPoint;        // Точка возрождения (пустой объект на старте)
+    [Header("Настройки зоны")]
+    public Transform islandCenter;
+    public float dangerDistance = 30f;
     
-    [Header("UI")]
-    public GameObject drowningText;       // Текст "Вы утонули"
-    public FadeController fadeController; // Ссылка на контроллер затемнения
+    [Header("Эффект плавания")]
+    public Transform cameraToBob;
+    public float bobSpeed = 1.5f;
+    public float bobAmplitude = 0.15f;
+    private float initialCameraY;
+
+    [Header("Таймер и UI")]
+    public float maxDangerTime = 2f;
+    public VignetteController vignetteController; // Заменили Image на контроллер
     
-    // Ссылки на конкретные скрипты игрока
-    private PlayerMovement playerMovement;
-    private PlayerInteraction playerInteraction;
-    private FlashlightManager flashlightManager;
-    private CharacterController characterController;
+    [Header("Ссылки")]
+    public GameObject drowningText;
+    public FadeController fadeController;
+    public PlayerMovement playerMovement;
+    public PlayerInteraction playerInteraction;
+    public FlashlightManager flashlightManager;
+    public Transform respawnPoint;
 
     private bool isInWater = false;
-    private float timeInWater = 0f;
     private bool isDrowning = false;
+    private float dangerTimer = 0f;
+    private CharacterController characterController;
 
     void Start()
     {
-        // Получаем компоненты со игрока
-        playerMovement = GetComponent<PlayerMovement>();
-        playerInteraction = GetComponent<PlayerInteraction>();
-        flashlightManager = GetComponent<FlashlightManager>();
+        if (islandCenter == null)
+        {
+            GameObject centerObj = new GameObject("IslandCenter");
+            centerObj.transform.position = Vector3.zero;
+            islandCenter = centerObj.transform;
+        }
+
         characterController = GetComponent<CharacterController>();
         
-        if (drowningText != null)
+        if (drowningText != null) drowningText.SetActive(false);
+        if (vignetteController != null) vignetteController.Hide();
+
+        if (cameraToBob != null)
         {
-            drowningText.SetActive(false);
+            initialCameraY = cameraToBob.localPosition.y;
         }
     }
 
@@ -41,7 +55,10 @@ public class PlayerDrowning : MonoBehaviour
         if (other.CompareTag("Water"))
         {
             isInWater = true;
-            timeInWater = 0f;
+            if (playerMovement != null) 
+            {
+                playerMovement.allowCrouch = false;
+            }
         }
     }
 
@@ -50,32 +67,61 @@ public class PlayerDrowning : MonoBehaviour
         if (other.CompareTag("Water"))
         {
             isInWater = false;
-            timeInWater = 0f;
+            dangerTimer = 0f;
+            if (vignetteController != null) 
+            {
+                vignetteController.FadeOut(0.5f); // Плавно убираем красную рамку
+            }
+            
+            if (playerMovement != null) 
+            {
+                playerMovement.allowCrouch = true;
+            }
         }
     }
 
     void Update()
     {
         if (isDrowning) return;
-        
+
+        // Покачивание камеры
+        if (isInWater && cameraToBob != null)
+        {
+            float bobOffset = Mathf.Sin(Time.time * bobSpeed) * bobAmplitude;
+            Vector3 currentPos = cameraToBob.localPosition;
+            currentPos.y = initialCameraY + bobOffset;
+            cameraToBob.localPosition = currentPos;
+        }
+
+        // Логика опасности
         if (isInWater)
         {
-            timeInWater += Time.deltaTime;
-            
-            // Проваливаемся вниз через CharacterController (который есть у PlayerMovement)
-            if (characterController != null)
+            float distanceToCenter = Vector3.Distance(transform.position, islandCenter.position);
+
+            if (distanceToCenter > dangerDistance)
             {
-                characterController.Move(Vector3.down * sinkSpeed * Time.deltaTime);
+                // В опасной зоне — запускаем пульсацию
+                if (vignetteController != null)
+                {
+                    vignetteController.StartPulsing(Color.red, 0.3f, 0.7f, 6f);
+                }
+
+                dangerTimer += Time.deltaTime;
+
+                if (dangerTimer >= maxDangerTime)
+                {
+                    StartCoroutine(Drown());
+                }
             }
             else
             {
-                transform.position += Vector3.down * sinkSpeed * Time.deltaTime;
-            }
-            
-            // Проверка: если время вышло, начинаем процесс утопления
-            if (timeInWater >= drowningTime)
-            {
-                StartCoroutine(Drown());
+                // В безопасной зоне — убираем рамку
+                if (vignetteController != null)
+                {
+                    vignetteController.FadeOut(0.3f);
+                }
+                
+                dangerTimer = 0f;
             }
         }
     }
@@ -83,23 +129,14 @@ public class PlayerDrowning : MonoBehaviour
     IEnumerator Drown()
     {
         isDrowning = true;
-        
-        // 1. Отключаем управление и фонарик
         DisablePlayerControl();
-        
-        // 2. Показываем текст
-        if (drowningText != null)
-        {
-            drowningText.SetActive(true);
-        }
-        
-        // 3. Затемняем экран
+
+        if (drowningText != null) drowningText.SetActive(true);
+        if (vignetteController != null) vignetteController.Hide(); // Убираем рамку при затемнении
+
         yield return StartCoroutine(fadeController.FadeOut());
-        
-        // 4. Ждём 2 секунды в темноте
         yield return new WaitForSeconds(2f);
-        
-        // 5. Сбрасываем игру
+
         ResetGame();
     }
 
@@ -107,8 +144,6 @@ public class PlayerDrowning : MonoBehaviour
     {
         if (playerMovement != null) playerMovement.enabled = false;
         if (playerInteraction != null) playerInteraction.enabled = false;
-        
-        // Красиво выключаем фонарик при утоплении
         if (flashlightManager != null) 
         {
             flashlightManager.ForceTurnOff();
@@ -118,46 +153,33 @@ public class PlayerDrowning : MonoBehaviour
 
     void EnablePlayerControl()
     {
-        if (playerMovement != null) playerMovement.enabled = true;
+        if (playerMovement != null) 
+        {
+            playerMovement.enabled = true;
+            playerMovement.allowCrouch = true;
+        }
         if (playerInteraction != null) playerInteraction.enabled = true;
         if (flashlightManager != null) flashlightManager.enabled = true;
     }
 
     void ResetGame()
     {
-        // Возвращаем игрока на начальную позицию
         if (respawnPoint != null)
         {
-            // Временно отключаем контроллер, чтобы телепортация прошла без коллизий
-            if (characterController != null)
-            {
-                characterController.enabled = false;
-            }
-            
+            if (characterController != null) characterController.enabled = false;
             transform.position = respawnPoint.position;
             transform.rotation = respawnPoint.rotation;
-            
-            if (characterController != null)
-            {
-                characterController.enabled = true;
-            }
+            if (characterController != null) characterController.enabled = true;
         }
-        
-        // Включаем управление обратно
+
         EnablePlayerControl();
+
+        if (drowningText != null) drowningText.SetActive(false);
         
-        // Скрываем текст
-        if (drowningText != null)
-        {
-            drowningText.SetActive(false);
-        }
-        
-        // Плавно открываем "глаза" (экран светлеет)
         StartCoroutine(fadeController.FadeIn());
-        
-        // Сбрасываем флаги
+
         isDrowning = false;
         isInWater = false;
-        timeInWater = 0f;
+        dangerTimer = 0f;
     }
 }
