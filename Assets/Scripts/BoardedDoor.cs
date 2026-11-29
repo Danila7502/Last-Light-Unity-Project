@@ -34,11 +34,15 @@ public class BoardedDoor : MonoBehaviour
     {
         if (doorOpened) return false;
         if (nail == null || nail.isPulled) return false;
-        if (Inventory.Instance == null || !Inventory.Instance.HasItem(requiredTool))
+        
+        // Проверяем, что лом в руке (а не просто в инвентаре)
+           CrowbarManager crowbar = FindFirstObjectByType<CrowbarManager>();
+        if (crowbar == null || !crowbar.IsEquipped)
         {
-            Debug.Log("Невозможно. Нужен лом.");
+            Debug.Log("Нужно взять лом в руку (нажмите J).");
             return false;
         }
+        
         return true;
     }
 

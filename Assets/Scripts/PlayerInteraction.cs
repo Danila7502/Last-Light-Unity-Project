@@ -47,6 +47,12 @@ public class PlayerInteraction : MonoBehaviour
             {
                 holdTimer += Time.deltaTime;
 
+                CrowbarManager crowbar = GetComponent<CrowbarManager>();
+                if (crowbar != null)
+                {
+                    crowbar.StartPrying();
+                }
+
                 // Запускаем звук скрежета
                 currentNail.PlayPryingSound();
 
@@ -81,6 +87,12 @@ public class PlayerInteraction : MonoBehaviour
     void ResetHold()
     {
         holding = false;
+        CrowbarManager crowbar = GetComponent<CrowbarManager>();
+        if (crowbar != null)
+        {
+            crowbar.StopPrying();
+        }
+        
         // Останавливаем звук скрежета при отпускании кнопки
         if (currentNail != null)
         {

@@ -27,16 +27,29 @@ public class InteractionPrompt : MonoBehaviour
 
         if (GeneratorWires.RaycastInteraction(ray, range, out RaycastHit hit))
         {
-            // --- 1. Гвоздь (проверяем ПЕРВЫМ, до DoorController) ---
+            // --- 1. Гвоздь (проверяем ПЕРВЫМ) ---
             Nail nail = hit.collider.GetComponentInParent<Nail>();
             if (nail != null && !nail.isPulled)
             {
-                bool hasCrowbar = Inventory.Instance != null &&
-                                  Inventory.Instance.HasItem(nail.owner.requiredTool);
+                BoardedDoor boardedDoor = nail.GetComponentInParent<BoardedDoor>();
+                CrowbarManager crowbar = FindFirstObjectByType<CrowbarManager>(); // Исправлено предупреждение
+                
+                bool hasCrowbarInHand = crowbar != null && crowbar.IsEquipped;
+                bool hasCrowbarInInv = Inventory.Instance != null && Inventory.Instance.HasItem(boardedDoor.requiredTool);
 
-                promptText.text = hasCrowbar
-                    ? "Удерживайте E — вытащить гвоздь"
-                    : "Заколочено. Нужен лом";
+                if (!hasCrowbarInInv)
+                {
+                    promptText.text = "Заколочено. Нужен лом";
+                }
+                else if (!hasCrowbarInHand)
+                {
+                    promptText.text = "Нужно взять лом в руку (J)";
+                }
+                else
+                {
+                    promptText.text = "Удерживайте E — вытащить гвоздь";
+                }
+                
                 promptText.enabled = true;
                 return;
             }

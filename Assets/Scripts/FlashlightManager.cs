@@ -15,7 +15,7 @@ public class FlashlightManager : MonoBehaviour
     public AudioSource audioSource;
     public AudioClip clickSound; // Звук щелчка (один для вкл и выкл)
 
-    private bool isTurnedOn = false;
+    public bool isTurnedOn = false; // Меняем private на public
 
     void Start()
     {

@@ -224,10 +224,32 @@ public class InventoryUI : MonoBehaviour
         else
             DrawBelt(width, height);
 
+                // --- УМНЫЕ ПОДСКАЗКИ ДЛЯ ИНСТРУМЕНТОВ ---
+        float hintY = 20f; 
+
+        // 1. Логика для Фонарика
         if (Inventory.Instance.HasItem("Фонарик"))
         {
-            GUI.Label(new Rect(20f, 20f, 400f, 30f), "Чтобы включить фонарик, нажмите L", hint);
+            FlashlightManager flash = FindFirstObjectByType<FlashlightManager>();
+            string flashText = (flash != null && flash.isTurnedOn) 
+                ? "Чтобы выключить фонарик, нажмите L" 
+                : "Чтобы включить фонарик, нажмите L";
+            
+            GUI.Label(new Rect(20f, hintY, 400f, 30f), flashText, hint);
+            hintY += 30f;
         }
+
+        // 2. Логика для Лома
+        CrowbarManager crowbar = FindFirstObjectByType<CrowbarManager>();
+        if (Inventory.Instance.HasItem("Лом") && crowbar != null)
+        {
+            string crowbarText = crowbar.IsEquipped 
+                ? "Чтобы убрать лом, нажмите J" 
+                : "Чтобы взять лом в руку, нажмите J";
+            
+            GUI.Label(new Rect(20f, hintY, 400f, 30f), crowbarText, hint);
+        }
+        // ----------------------------------------
 
         GUI.matrix = previous;
     }
