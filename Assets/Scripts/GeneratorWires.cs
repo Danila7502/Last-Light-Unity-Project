@@ -6,10 +6,16 @@ using UnityEngine.UI;
 
 public class GeneratorWires : MonoBehaviour
 {
+    [Header("Предметы")]
     [SerializeField] private Item requiredWires;
+    [SerializeField] private Item requiredTape;
     [SerializeField] private Image crosshair;
     [SerializeField] private BoxCollider housingCollider;
     [SerializeField] private UnityEvent onWiresConnected = new UnityEvent();
+
+    [Header("Модели генератора")]
+    public GameObject brokenModel; // Перетащи сюда Generator_Broken
+    public GameObject fixedModel;  // Перетащи сюда Generator_Fixed
 
     [Header("Звуки щитка")]
     public AudioSource audioSource;
@@ -61,8 +67,9 @@ public class GeneratorWires : MonoBehaviour
 
     public bool IsOpen => repairCamera != null;
     public bool IsComplete => connectedCount == WireColors.Length;
-    public bool HasRequiredWires => requiredWires != null &&
-        Inventory.Instance != null && Inventory.Instance.items.Contains(requiredWires);
+    public bool HasWires => requiredWires != null && Inventory.Instance != null && Inventory.Instance.items.Contains(requiredWires);
+    public bool HasTape => requiredTape != null && Inventory.Instance != null && Inventory.Instance.items.Contains(requiredTape);
+    public bool HasAllRequiredItems => HasWires && HasTape;
 
     public bool TryGetPanelFrame(out Vector3 panelCenter, out Vector3 forward, out Vector3 right)
     {
@@ -228,7 +235,7 @@ public class GeneratorWires : MonoBehaviour
         if (!isActiveAndEnabled || camera == null || IsComplete)
             return false;
 
-        if (!HasRequiredWires)
+        if (!HasAllRequiredItems)
         {
             PlaySound(denyOpenSound);
             return false;
@@ -338,8 +345,30 @@ public class GeneratorWires : MonoBehaviour
         if (!IsComplete)
             return;
 
+        // === НОВОЕ: СКРЫВАЕМ ТОЛЬКО ВИЗУАЛЬНЫЕ КОМПОНЕНТЫ ===
+        if (brokenModel != null)
+        {
+            // Отключаем все рендереры на сломанной модели
+            Renderer[] renderers = brokenModel.GetComponentsInChildren<Renderer>();
+            foreach (Renderer renderer in renderers)
+            {
+                renderer.enabled = false;
+            }
+        }
+
+        if (fixedModel != null)
+        {
+            fixedModel.SetActive(true);
+        }
+        // ========================================
+        // ========================================
+
         if (Inventory.Instance != null)
+        {
             Inventory.Instance.items.Remove(requiredWires);
+            Inventory.Instance.items.Remove(requiredTape);
+        }
+            
         onWiresConnected.Invoke();
     }
 

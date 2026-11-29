@@ -5,7 +5,10 @@ using UnityEngine.Events;
 [RequireComponent(typeof(GeneratorWires))]
 public class GeneratorRepair : MonoBehaviour
 {
-    [SerializeField] private Item repairPart;
+    [Header("Деталь и инструмент")]
+    [SerializeField] private Item repairPart;        // Сама деталь
+    [SerializeField] private Item requiredTool;      // НОВОЕ: Отвёртка
+    
     [SerializeField] private GameObject partModel;
     [SerializeField] private Transform motor;
     [SerializeField] private Transform lever;
@@ -15,9 +18,9 @@ public class GeneratorRepair : MonoBehaviour
 
     [Header("Звуки ремонта")]
     public AudioSource audioSource;
-    public AudioClip denyActionSound;  // 5 и 7. Ошибка (пытаемся вставить деталь или нажать рычаг рано)
-    public AudioClip insertPartSound;  // 6. Успешная вставка детали в генератор
-    public AudioClip pullLeverSound;   // 8. Успешное нажатие пускового рычага
+    public AudioClip denyActionSound;
+    public AudioClip insertPartSound;
+    public AudioClip pullLeverSound;
 
     private GeneratorWires wires;
     private GameObject mountedPart;
@@ -31,11 +34,16 @@ public class GeneratorRepair : MonoBehaviour
     public bool PartInstalled { get; private set; }
     public bool IsRunning { get; private set; }
 
+    // === НОВЫЕ СВОЙСТВА ДЛЯ ПРОВЕРКИ ПРЕДМЕТОВ ===
+    public bool HasPart => Inventory.Instance != null && Inventory.Instance.items.Contains(repairPart);
+    public bool HasTool => requiredTool != null && Inventory.Instance != null && Inventory.Instance.items.Contains(requiredTool);
+    public bool HasPartAndTool => HasPart && HasTool;
+    // ================================================
+
     private void Start()
     {
-        // Гарантируем наличие AudioSource
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
-        audioSource.spatialBlend = 1f; // 3D звук, чтобы было слышно от генератора
+        audioSource.spatialBlend = 1f;
         audioSource.minDistance = 2f;
         audioSource.maxDistance = 15f;
         
@@ -54,7 +62,6 @@ public class GeneratorRepair : MonoBehaviour
         mountedPart.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         MatchPickupScale();
         var partMesh = mountedPart.GetComponentInChildren<Renderer>();
-        // Opening measured on the front of generator_motor.blend, relative to the terminal panel.
         float modelScale = motor.lossyScale.y;
         Vector3 opening = panelCenter + modelScale *
             (outward * 0.189f - panelRight * 0.192f - Vector3.up * 2.175f);
@@ -74,7 +81,6 @@ public class GeneratorRepair : MonoBehaviour
         }
 
         handle = gripMesh.transform;
-        // The grip extends to the left of the joint recessed in the right side of the frame.
         hinge = handle.position + modelScale *
             (panelRight * 0.334f - outward * 0.119f - Vector3.up * 0.033f);
         Bounds gripBounds = gripMesh.sharedMesh.bounds;
@@ -104,7 +110,6 @@ public class GeneratorRepair : MonoBehaviour
         MeshFilter grip = null;
         foreach (MeshFilter candidate in lever.GetComponentsInChildren<MeshFilter>())
         {
-            // The curved handle has a denser mesh than the rectangular mounting frame.
             if (candidate.sharedMesh != null &&
                 (grip == null || candidate.sharedMesh.vertexCount > grip.sharedMesh.vertexCount))
                 grip = candidate;
@@ -184,12 +189,20 @@ public class GeneratorRepair : MonoBehaviour
         return hit.collider != null;
     }
 
+    // === ОБНОВЛЁННЫЙ ТЕКСТ ПОДСКАЗКИ ===
     private string SocketPrompt()
     {
         if (PartInstalled) return "Деталь установлена";
         if (!wires.IsComplete) return "Сначала соедините провода в щитке";
-        return HasPart ? "Нажмите E — установить деталь" : "Нужна деталь генератора";
+        
+        // Умная подсказка в зависимости от того, чего не хватает
+        if (!HasPart && !HasTool) return "Нужны деталь и отвёртка";
+        if (!HasPart) return "Нужна деталь генератора";
+        if (!HasTool) return "Нужна отвёртка";
+        
+        return "Нажмите E — установить деталь";
     }
+    // =====================================
 
     private string LeverPrompt()
     {
@@ -199,11 +212,17 @@ public class GeneratorRepair : MonoBehaviour
         return "Нажмите E — потянуть пусковой рычаг";
     }
 
-    private bool HasPart => Inventory.Instance != null && Inventory.Instance.items.Contains(repairPart);
-
+    // === ОБНОВЛЁННАЯ ЛОГИКА УСТАНОВКИ ===
     private void InstallPart()
     {
-        if (PartInstalled || !wires.IsComplete || !HasPart)
+        if (PartInstalled || !wires.IsComplete)
+        {
+            PlaySound(denyActionSound);
+            return;
+        }
+
+        // Проверяем наличие обоих предметов
+        if (!HasPartAndTool)
         {
             PlaySound(denyActionSound);
             return;
@@ -211,10 +230,14 @@ public class GeneratorRepair : MonoBehaviour
 
         PlaySound(insertPartSound);
 
+        // Удаляем ОБА предмета из инвентаря
         Inventory.Instance.items.Remove(repairPart);
+        Inventory.Instance.items.Remove(requiredTool);
+        
         PartInstalled = true;
         mountedPart.SetActive(true);
     }
+    // =====================================
 
     private void PullLever()
     {
@@ -243,7 +266,6 @@ public class GeneratorRepair : MonoBehaviour
         }
         handle.RotateAround(hinge, Vector3.up, pullAngle - angle);
         SetPower(true);
-        // Проверяем, есть ли компонент, если нет - добавляем. Если есть - используем существующий (с твоим звуком!)
         GeneratorPowerEffects effects = GetComponent<GeneratorPowerEffects>();
         if (effects == null)
         {
@@ -264,7 +286,6 @@ public class GeneratorRepair : MonoBehaviour
         }
     }
 
-    // Вспомогательный метод
     private void PlaySound(AudioClip clip)
     {
         if (audioSource != null && clip != null)
