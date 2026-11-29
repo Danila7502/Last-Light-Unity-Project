@@ -1,35 +1,43 @@
 using UnityEngine;
 
+// Р­С‚Р° СЃС‚СЂРѕРєР° РіР°СЂР°РЅС‚РёСЂСѓРµС‚, С‡С‚Рѕ Сѓ РѕР±СЉРµРєС‚Р° РІСЃРµРіРґР° Р±СѓРґРµС‚ AudioSource
+[RequireComponent(typeof(AudioSource))]
 public class FlashlightManager : MonoBehaviour
 {
-    [Header("Настройки")]
-    public string itemName = "Фонарик"; // Должно совпадать с именем в ScriptableObject
+    [Header("РџСЂРµРґРјРµС‚")]
+    public string itemName = "Р¤РѕРЅР°СЂРёРє"; // РРјСЏ РїСЂРµРґРјРµС‚Р° РёР· РёРЅРІРµРЅС‚Р°СЂСЏ
 
-    [Header("Объекты в руке игрока")]
-    public GameObject flashlightModelInHand; // Модель фонарика в руке
-    public Light flashlightBeam;             // Источник света (Spot Light)
+    [Header("РњРѕРґРµР»СЊ Рё СЃРІРµС‚")]
+    public GameObject flashlightModelInHand; // РњРѕРґРµР»СЊ С„РѕРЅР°СЂРёРєР° РІ СЂСѓРєРµ
+    public Light flashlightBeam;             // РСЃС‚РѕС‡РЅРёРє СЃРІРµС‚Р° (Spot Light)
 
-    [Header("Звук")]
+    [Header("Р—РІСѓРє")]
     public AudioSource audioSource;
-    public AudioClip clickSound;
+    public AudioClip clickSound; // Р—РІСѓРє С‰РµР»С‡РєР° (РѕРґРёРЅ РґР»СЏ РІРєР» Рё РІС‹РєР»)
 
     private bool isTurnedOn = false;
 
-    // --- ДОБАВЛЕННЫЙ МЕТОД ---
     void Start()
     {
-        // Гарантированно выключаем фонарик при старте игры, 
-        // даже если в редакторе стоит галочка активности
+        // Р“Р°СЂР°РЅС‚РёСЂСѓРµРј, С‡С‚Рѕ audioSource РЅР°Р·РЅР°С‡РµРЅ
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+        
+        // РќР°СЃС‚СЂР°РёРІР°РµРј Р·РІСѓРє РєР°Рє 2D (С‡С‚РѕР±С‹ С‰РµР»С‡РѕРє Р±С‹Р» СЃР»С‹С€РµРЅ С‡РµС‚РєРѕ, РєР°Рє РёРЅС‚РµСЂС„РµР№СЃ/РґРµР№СЃС‚РІРёРµ РёРіСЂРѕРєР°)
+        audioSource.spatialBlend = 0f; 
+
+        // РР·РЅР°С‡Р°Р»СЊРЅРѕ РІС‹РєР»СЋС‡Р°РµРј С„РѕРЅР°СЂРёРє РїСЂРё СЃС‚Р°СЂС‚Рµ РёРіСЂС‹
         SetFlashlightState(false);
     }
-    // -------------------------
 
     void Update()
     {
-        // Проверяем, есть ли фонарик в инвентаре
+        // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё С„РѕРЅР°СЂРёРє РІ РёРЅРІРµРЅС‚Р°СЂРµ
         if (Inventory.Instance != null && Inventory.Instance.HasItem(itemName))
         {
-            // Реагируем на нажатие L только если меню не открыто
+            // Р РµР°РіРёСЂСѓРµРј РЅР° РєР»Р°РІРёС€Сѓ L С‚РѕР»СЊРєРѕ РµСЃР»Рё РЅРµ РѕС‚РєСЂС‹С‚Рѕ РјРµРЅСЋ/РёРЅРІРµРЅС‚Р°СЂСЊ
             if (!InventoryUI.IsModal && Input.GetKeyDown(KeyCode.L))
             {
                 ToggleFlashlight();
@@ -37,8 +45,7 @@ public class FlashlightManager : MonoBehaviour
         }
         else
         {
-            // Если фонарика нет в инвентаре (например, мы его еще не подобрали), 
-            // он должен быть гарантированно выключен
+            // Р•СЃР»Рё С„РѕРЅР°СЂРёРє Р·Р°Р±СЂР°Р»Рё/РІС‹РєРёРЅСѓР»Рё, Р° РѕРЅ Р±С‹Р» РІРєР»СЋС‡РµРЅ вЂ” РІС‹РєР»СЋС‡Р°РµРј РµРіРѕ
             if (isTurnedOn)
             {
                 SetFlashlightState(false);
@@ -51,6 +58,7 @@ public class FlashlightManager : MonoBehaviour
         isTurnedOn = !isTurnedOn;
         SetFlashlightState(isTurnedOn);
 
+        // РџСЂРѕРёРіСЂС‹РІР°РµРј Р·РІСѓРє С‰РµР»С‡РєР°
         if (audioSource != null && clickSound != null)
         {
             audioSource.PlayOneShot(clickSound);
@@ -70,7 +78,7 @@ public class FlashlightManager : MonoBehaviour
         }
     }
 
-    // Публичный метод на случай, если нужно принудительно выключить фонарик из другого скрипта
+    // РџСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕРµ РІС‹РєР»СЋС‡РµРЅРёРµ (РЅР°РїСЂРёРјРµСЂ, РїСЂРё СѓС‚РѕРїР»РµРЅРёРё), Р·РІСѓРє РїСЂРё СЌС‚РѕРј РќР• РёРіСЂР°РµРј
     public void ForceTurnOff()
     {
         isTurnedOn = false;
