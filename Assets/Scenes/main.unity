@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
+  m_Fog: 1
   m_FogColor: {r: 0.35617658, g: 0.39506945, b: 0.4339623, a: 1}
   m_FogMode: 2
   m_FogDensity: 0.08
@@ -13035,6 +13035,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1423644964}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1423644966}
   m_SourcePrefab: {fileID: 100100000, guid: 62ae3071d7ff348478e1e7c4a47b27aa, type: 3}
 --- !u!1001 &381006868
 PrefabInstance:
@@ -48818,6 +48821,11 @@ MonoBehaviour:
   onWiresConnected:
     m_PersistentCalls:
       m_Calls: []
+  audioSource: {fileID: 0}
+  denyOpenSound: {fileID: 8300000, guid: e5903e0b50f6aaf42b4bd78b51930daa, type: 3}
+  openPanelSound: {fileID: 8300000, guid: b72b68b9795375942a0c78c1f7e073b1, type: 3}
+  connectWireSound: {fileID: 8300000, guid: 4061617fd5e56bf40a75768a210e1aa2, type: 3}
+  closePanelSound: {fileID: 8300000, guid: ebd468c431379b5429788ecc4ee29593, type: 3}
 --- !u!114 &1423644964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48859,6 +48867,23 @@ MonoBehaviour:
   onStarted:
     m_PersistentCalls:
       m_Calls: []
+  audioSource: {fileID: 0}
+  denyActionSound: {fileID: 8300000, guid: ef54a109e5ae9e5489e860330a318958, type: 3}
+  insertPartSound: {fileID: 8300000, guid: 8a59486814db635458069fa3a78704f5, type: 3}
+  pullLeverSound: {fileID: 8300000, guid: 8aad72a355b80654fb2b3e258ec38558, type: 3}
+--- !u!114 &1423644966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423644962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8eebfe0c669489da78ae328194c1436, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  motorLoopClip: {fileID: 8300000, guid: 745178f312d4c414c829a5778b7bdc23, type: 3}
 --- !u!1 &1424391577
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,9 +2,13 @@ using UnityEngine;
 
 public class GeneratorPowerEffects : MonoBehaviour
 {
+    [Header("Звук мотора")]
+    public AudioClip motorLoopClip; // <-- Сюда перетащишь готовый звук мотора
+    private AudioSource motorAudioSource;
+
+    // Переменные для телевизора (оставляем как было)
     private Texture2D staticTexture;
     private Color32[] pixels;
-    private AudioClip motorClip;
     private AudioClip staticClip;
     private Renderer screen;
     private Material screenMaterial;
@@ -12,15 +16,32 @@ public class GeneratorPowerEffects : MonoBehaviour
     private System.Random noise;
     private float nextFrame;
 
-    public void Activate(Transform motor, Renderer televisionScreen)
+    public void Activate(Transform motorTransform, Renderer televisionScreen)
     {
-        if (motorClip != null)
-            return;
+        // 1. НАСТРОЙКА ЗВУКА МОТОРА
+        if (motorAudioSource == null)
+        {
+            motorAudioSource = motorTransform.gameObject.AddComponent<AudioSource>();
+        }
 
-        motorClip = CreateSound(false);
-        PlayLoop(motor.gameObject, motorClip, 0.35f, 9f);
-        if (televisionScreen == null)
-            return;
+        if (motorLoopClip != null)
+        {
+            motorAudioSource.clip = motorLoopClip;
+            motorAudioSource.loop = true;               // Зацикливаем
+            motorAudioSource.spatialBlend = 1f;         // 3D звук (слышно только рядом)
+            motorAudioSource.volume = 1f;             // Громкость (можешь поменять от 0.1 до 1.0)
+            motorAudioSource.minDistance = 2f;          // Максимальная громкость в этих пределах
+            motorAudioSource.maxDistance = 15f;         // За этой дистанцией звука не будет
+            motorAudioSource.rolloffMode = AudioRolloffMode.Linear;
+            motorAudioSource.Play();
+        }
+        else
+        {
+            Debug.LogWarning("Не назначен звук мотора (motorLoopClip) в инспекторе!", this);
+        }
+
+        // 2. НАСТРОЙКА ТЕЛЕВИЗОРА (оставляем твой оригинальный код)
+        if (televisionScreen == null) return;
 
         screen = televisionScreen;
         var lamp = new GameObject("Свечение экрана").AddComponent<Light>();
@@ -30,11 +51,11 @@ public class GeneratorPowerEffects : MonoBehaviour
         lamp.range = 2.5f;
         lamp.intensity = 0.65f;
 
-        staticClip = CreateSound(true);
+        staticClip = CreateSound(true); // Оставляем шум телевизора, если он работал
         PlayLoop(screen.gameObject, staticClip, 0.14f, 4f);
+        
         originalScreenMaterial = screen.sharedMaterial;
-        if (originalScreenMaterial == null)
-            return;
+        if (originalScreenMaterial == null) return;
 
         staticTexture = new Texture2D(64, 48, TextureFormat.RGBA32, false)
         {
@@ -68,6 +89,7 @@ public class GeneratorPowerEffects : MonoBehaviour
         staticTexture.Apply(false);
     }
 
+    // Метод CreateSound оставляем ТОЛЬКО для шума телевизора
     private static AudioClip CreateSound(bool hiss)
     {
         const int sampleRate = 22050;
@@ -106,7 +128,9 @@ public class GeneratorPowerEffects : MonoBehaviour
             screen.sharedMaterial = originalScreenMaterial;
         Destroy(screenMaterial);
         Destroy(staticTexture);
-        Destroy(motorClip);
         Destroy(staticClip);
+        // Удаляем источник звука мотора при уничтожении объекта
+        if (motorAudioSource != null)
+            Destroy(motorAudioSource);
     }
 }

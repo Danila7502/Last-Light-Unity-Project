@@ -11,6 +11,13 @@ public class GeneratorWires : MonoBehaviour
     [SerializeField] private BoxCollider housingCollider;
     [SerializeField] private UnityEvent onWiresConnected = new UnityEvent();
 
+    [Header("Звуки щитка")]
+    public AudioSource audioSource;
+    public AudioClip denyOpenSound;    // 1. Нет проводов в инвентаре (ошибка)
+    public AudioClip openPanelSound;   // 2. Успешное открытие мини-игры
+    public AudioClip connectWireSound; // 3. Соединение провода (играет при каждом успехе)
+    public AudioClip closePanelSound;  // 4. Нажатие кнопки "Готово" / закрытие
+
     private static readonly Dictionary<Collider, GeneratorWires> PanelsByHousing = new();
     // Lower row positions for pink, red, violet, green, yellow and cyan.
     private static readonly int[] LowerPositions = { 2, 4, 3, 5, 0, 1 };
@@ -67,6 +74,9 @@ public class GeneratorWires : MonoBehaviour
 
     private void Awake()
     {
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.spatialBlend = 0f; // Звуки интерфейса/щитка лучше делать 2D
+
         if (!ReadTerminals())
         {
             enabled = false;
@@ -215,11 +225,19 @@ public class GeneratorWires : MonoBehaviour
 
     public bool TryOpen(PlayerMovement movement, Camera camera)
     {
-        if (!isActiveAndEnabled || !HasRequiredWires || camera == null || IsComplete)
+        if (!isActiveAndEnabled || camera == null || IsComplete)
             return false;
+
+        if (!HasRequiredWires)
+        {
+            PlaySound(denyOpenSound);
+            return false;
+        }
 
         if (IsOpen)
             return true;
+
+        PlaySound(openPanelSound);
 
         repairCamera = camera;
         savedPosition = camera.transform.position;
@@ -314,6 +332,9 @@ public class GeneratorWires : MonoBehaviour
         SetWire(wire, lower[wire]);
         connected[wire] = true;
         connectedCount++;
+
+        PlaySound(connectWireSound);
+
         if (!IsComplete)
             return;
 
@@ -460,6 +481,8 @@ public class GeneratorWires : MonoBehaviour
         if (!IsOpen)
             return;
 
+        PlaySound(closePanelSound);
+
         if (dragged >= 0)
             wires[dragged].enabled = false;
         dragged = -1;
@@ -475,5 +498,13 @@ public class GeneratorWires : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 }

@@ -13,6 +13,12 @@ public class GeneratorRepair : MonoBehaviour
     [SerializeField] private Light[] poweredLights;
     [SerializeField] private UnityEvent onStarted = new UnityEvent();
 
+    [Header("Звуки ремонта")]
+    public AudioSource audioSource;
+    public AudioClip denyActionSound;  // 5 и 7. Ошибка (пытаемся вставить деталь или нажать рычаг рано)
+    public AudioClip insertPartSound;  // 6. Успешная вставка детали в генератор
+    public AudioClip pullLeverSound;   // 8. Успешное нажатие пускового рычага
+
     private GeneratorWires wires;
     private GameObject mountedPart;
     private BoxCollider socketTarget;
@@ -27,6 +33,12 @@ public class GeneratorRepair : MonoBehaviour
 
     private void Start()
     {
+        // Гарантируем наличие AudioSource
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.spatialBlend = 1f; // 3D звук, чтобы было слышно от генератора
+        audioSource.minDistance = 2f;
+        audioSource.maxDistance = 15f;
+        
         wires = GetComponent<GeneratorWires>();
         if (motor == null || lever == null || repairPart == null || partModel == null ||
             !wires.TryGetPanelFrame(out Vector3 panelCenter, out Vector3 outward, out Vector3 panelRight))
@@ -192,7 +204,12 @@ public class GeneratorRepair : MonoBehaviour
     private void InstallPart()
     {
         if (PartInstalled || !wires.IsComplete || !HasPart)
+        {
+            PlaySound(denyActionSound);
             return;
+        }
+
+        PlaySound(insertPartSound);
 
         Inventory.Instance.items.Remove(repairPart);
         PartInstalled = true;
@@ -202,7 +219,12 @@ public class GeneratorRepair : MonoBehaviour
     private void PullLever()
     {
         if (IsRunning || !wires.IsComplete || !PartInstalled)
+        {
+            PlaySound(denyActionSound);
             return;
+        }
+
+        PlaySound(pullLeverSound);
 
         IsRunning = true;
         StartCoroutine(StartGenerator());
@@ -221,7 +243,13 @@ public class GeneratorRepair : MonoBehaviour
         }
         handle.RotateAround(hinge, Vector3.up, pullAngle - angle);
         SetPower(true);
-        gameObject.AddComponent<GeneratorPowerEffects>().Activate(motor, televisionScreen);
+        // Проверяем, есть ли компонент, если нет - добавляем. Если есть - используем существующий (с твоим звуком!)
+        GeneratorPowerEffects effects = GetComponent<GeneratorPowerEffects>();
+        if (effects == null)
+        {
+            effects = gameObject.AddComponent<GeneratorPowerEffects>();
+        }
+        effects.Activate(motor, televisionScreen);
         onStarted.Invoke();
     }
 
@@ -233,6 +261,15 @@ public class GeneratorRepair : MonoBehaviour
         {
             if (lamp != null)
                 lamp.enabled = enabled;
+        }
+    }
+
+    // Вспомогательный метод
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
         }
     }
 }
