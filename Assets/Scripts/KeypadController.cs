@@ -3,25 +3,34 @@ using TMPro;
 
 public class KeypadController : MonoBehaviour
 {
-    public static bool IsPanelOpen = false; // ����� ��� InteractionPrompt
+    public static bool IsPanelOpen = false; 
 
-    [Header("���")]
+    [Header("Код")]
     public int[] correctCode = new int[] { 3, 7, 1 };
 
     [Header("UI")]
     public GameObject codePanel;
     public TMP_InputField[] inputFields;
 
-    [Header("����")]
+    [Header("Звуки")]
     public AudioSource audioSource;
-    public AudioClip successSound;
-    public AudioClip errorSound;
+    public AudioClip openPanelSound; // 1. Звук нажатия/открытия панели
+    public AudioClip errorSound;     // 2. Звук неверного кода (глухой)
+    public AudioClip successSound;   // 3. Звук верного кода (щелчок замка)
 
-    [Header("������")]
-    public CrateLid linkedLid; // ������ ������, ����� �� �������� �� ��������
+    [Header("Связи")]
+    public CrateLid linkedLid; 
 
     void Start()
     {
+        // Гарантируем наличие AudioSource
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        // Звуки интерфейса обычно делают 2D, чтобы они были четко слышны
+        audioSource.spatialBlend = 0f; 
+
         if (codePanel != null) codePanel.SetActive(false);
         foreach (var field in inputFields)
         {
@@ -35,6 +44,12 @@ public class KeypadController : MonoBehaviour
 
         if (codePanel != null)
         {
+            // 1. Проигрываем звук открытия панели
+            if (audioSource != null && openPanelSound != null)
+            {
+                audioSource.PlayOneShot(openPanelSound);
+            }
+
             IsPanelOpen = true;
             codePanel.SetActive(true);
             Cursor.lockState = CursorLockMode.None;
@@ -74,14 +89,29 @@ public class KeypadController : MonoBehaviour
 
     void UnlockCrate()
     {
-        if (linkedLid != null) linkedLid.UnlockAndOpen();
-        if (audioSource != null && successSound != null) audioSource.PlayOneShot(successSound);
-        CloseKeypad();
+        // 3. Проигрываем звук успеха (щелчок)
+        if (audioSource != null && successSound != null) 
+        {
+            audioSource.PlayOneShot(successSound);
+        }
+
+        if (linkedLid != null) 
+        {
+            linkedLid.UnlockAndOpen(); // Тут сработает звук открытия самого ящика
+        }
+        
+        // Небольшая задержка перед закрытием панели, чтобы игрок услышал щелчок
+        Invoke(nameof(CloseKeypad), 0.5f);
     }
 
     void PlayError()
     {
-        if (audioSource != null && errorSound != null) audioSource.PlayOneShot(errorSound);
+        // 2. Проигрываем звук ошибки
+        if (audioSource != null && errorSound != null) 
+        {
+            audioSource.PlayOneShot(errorSound);
+        }
+        
         foreach (var field in inputFields) if (field != null) field.text = "";
         if (inputFields.Length > 0 && inputFields[0] != null) inputFields[0].Select();
     }

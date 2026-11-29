@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(AudioSource))] // Гарантируем наличие звука
 public class PlayerMovement : MonoBehaviour
 {
     public float walkSpeed = 4f;
@@ -10,9 +11,10 @@ public class PlayerMovement : MonoBehaviour
     public Transform cameraHolder;
 
     [Header("Урон от падения")]
-    public VignetteController vignetteController;  // Перетащи сюда DamageVignette
-    public float fallDamageThreshold = -12f;        // Скорость падения, с которой появляется эффект
-    public float fallDamageIntensity = 0.5f;        // Сила виньетки (0-1)
+    public VignetteController vignetteController;
+    public float fallDamageThreshold = -12f;
+    public float fallDamageIntensity = 0.5f;
+    public AudioClip fallImpactSound; // <-- НОВЫЙ ЗВУК УДАРА
 
     [SerializeField] private float crouchHeight = 1.05f;
     [SerializeField] private float crouchSpeed = 2f;
@@ -24,11 +26,15 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 standingCenter;
     private float standingCameraY;
     private bool crouching;
-    private bool wasGrounded;  // Для отслеживания момента приземления
+    private bool wasGrounded;
+    
+    private AudioSource playerAudio; // <-- Ссылка на звук игрока
 
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+        playerAudio = GetComponent<AudioSource>(); // <-- Получаем звук
+        
         standingHeight = controller.height;
         standingCenter = controller.center;
         standingCameraY = cameraHolder.localPosition.y;
@@ -52,9 +58,18 @@ public class PlayerMovement : MonoBehaviour
         // Проверяем приземление после падения
         if (isGrounded && !wasGrounded && velocity.y < fallDamageThreshold)
         {
+            // 1. Показываем виньетку
             if (vignetteController != null)
             {
                 vignetteController.FlashDamage(Color.red, fallDamageIntensity, 0.5f);
+            }
+            
+            // 2. Играем звук удара
+            if (playerAudio != null && fallImpactSound != null)
+            {
+                // Немного меняем высоту тона для разнообразия
+                playerAudio.pitch = Random.Range(0.9f, 1.05f);
+                playerAudio.PlayOneShot(fallImpactSound);
             }
         }
         
@@ -93,8 +108,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void SetCrouching(bool next)
     {
-        if (next == crouching)
-            return;
+        if (next == crouching) return;
 
         crouching = next;
         controller.height = crouching ? Mathf.Clamp(crouchHeight, controller.radius * 2f, standingHeight) : standingHeight;
@@ -108,8 +122,7 @@ public class PlayerMovement : MonoBehaviour
         Vector3 end = transform.TransformPoint(standingCenter + Vector3.up * (standingHeight * 0.5f - radius));
         float clearance = Mathf.Max(0.01f, radius - controller.skinWidth * 0.5f);
         float worldRadius = clearance * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
-        foreach (Collider hit in Physics.OverlapCapsule(start, end, worldRadius, Physics.AllLayers,
-            QueryTriggerInteraction.Ignore))
+        foreach (Collider hit in Physics.OverlapCapsule(start, end, worldRadius, Physics.AllLayers, QueryTriggerInteraction.Ignore))
         {
             if (hit != controller && !hit.transform.IsChildOf(transform))
                 return false;

@@ -18,8 +18,9 @@ public class PlayerDrowning : MonoBehaviour
     public VignetteController vignetteController;
     
     [Header("Звук")]
-    public WaterAudioController waterAudio; // Ссылка на контроллер звука
-
+    public WaterAudioController waterAudio;
+    public AudioClip drowningSound; // <-- НОВЫЙ ЗВУК УТОПЛЕНИЯ
+    
     [Header("Ссылки")]
     public GameObject drowningText;
     public FadeController fadeController;
@@ -32,12 +33,9 @@ public class PlayerDrowning : MonoBehaviour
     private bool isDrowning = false;
     private float dangerTimer = 0f;
     private CharacterController characterController;
+    private AudioSource playerAudio; // <-- Ссылка на звук
 
-    // Этот метод нужен для FootstepSounds
-    public bool IsInWater()
-    {
-        return isInWater;
-    }
+    public bool IsInWater() { return isInWater; }
 
     void Start()
     {
@@ -49,6 +47,7 @@ public class PlayerDrowning : MonoBehaviour
         }
 
         characterController = GetComponent<CharacterController>();
+        playerAudio = GetComponent<AudioSource>(); // <-- Получаем звук
         
         if (drowningText != null) drowningText.SetActive(false);
         if (vignetteController != null) vignetteController.Hide();
@@ -61,40 +60,27 @@ public class PlayerDrowning : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Water"))
-        {
-            EnterWaterLogic();
-        }
+        if (other.CompareTag("Water")) EnterWaterLogic();
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Water"))
-        {
-            ExitWaterLogic();
-        }
+        if (other.CompareTag("Water")) ExitWaterLogic();
     }
 
-    // Логика входа в воду
     void EnterWaterLogic()
     {
         isInWater = true;
         if (playerMovement != null) playerMovement.allowCrouch = false;
-        
-        // Запускаем звук плавания
         if (waterAudio != null) waterAudio.EnterWater();
     }
 
-    // Логика выхода из воды
     void ExitWaterLogic()
     {
         isInWater = false;
         dangerTimer = 0f;
         if (vignetteController != null) vignetteController.FadeOut(0.5f);
-        
         if (playerMovement != null) playerMovement.allowCrouch = true;
-        
-        // Останавливаем звук плавания
         if (waterAudio != null) waterAudio.ExitWater();
     }
 
@@ -102,7 +88,6 @@ public class PlayerDrowning : MonoBehaviour
     {
         if (isDrowning) return;
 
-        // Покачивание камеры (работает ТОЛЬКО если мы в воде)
         if (isInWater && cameraToBob != null)
         {
             float bobOffset = Mathf.Sin(Time.time * bobSpeed) * bobAmplitude;
@@ -111,7 +96,6 @@ public class PlayerDrowning : MonoBehaviour
             cameraToBob.localPosition = currentPos;
         }
 
-        // Логика опасности (только если мы в воде)
         if (isInWater)
         {
             float distanceToCenter = Vector3.Distance(transform.position, islandCenter.position);
@@ -143,10 +127,14 @@ public class PlayerDrowning : MonoBehaviour
         isDrowning = true;
         DisablePlayerControl();
 
+        // 1. Играем звук утопления ПЕРЕД затемнением
+        if (playerAudio != null && drowningSound != null)
+        {
+            playerAudio.PlayOneShot(drowningSound);
+        }
+
         if (drowningText != null) drowningText.SetActive(true);
         if (vignetteController != null) vignetteController.Hide();
-        
-        // При утоплении тоже выключаем звук плавания
         if (waterAudio != null) waterAudio.ExitWater();
 
         yield return StartCoroutine(fadeController.FadeOut());

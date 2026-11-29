@@ -1,14 +1,19 @@
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class CrateLid : MonoBehaviour
 {
-    [Header("���������")]
+    [Header("Настройки")]
     public bool isUnlocked = false;
     public Vector3 openRotation = new Vector3(-120f, 0f, 0f);
     public float openSpeed = 100f;
 
-    [Header("������")]
-    public Transform hingePoint; // ���� ���������� LidHinge
+    [Header("Звук")]
+    public AudioSource audioSource;
+    public AudioClip openSound; // 4. Звук открытия ящика (скрип дерева/металла)
+
+    [Header("Связи")]
+    public Transform hingePoint; 
 
     private Quaternion targetRotation;
     private bool isOpening = false;
@@ -17,6 +22,15 @@ public class CrateLid : MonoBehaviour
     {
         if (hingePoint == null) hingePoint = transform;
         targetRotation = Quaternion.Euler(openRotation);
+
+        // Настройка звука
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.spatialBlend = 1f; // 3D звук
+        audioSource.minDistance = 2f;
+        audioSource.maxDistance = 15f;
     }
 
     void Update()
@@ -34,5 +48,11 @@ public class CrateLid : MonoBehaviour
         if (isUnlocked) return;
         isUnlocked = true;
         isOpening = true;
+
+        // 4. Проигрываем звук открытия ящика
+        if (audioSource != null && openSound != null)
+        {
+            audioSource.PlayOneShot(openSound);
+        }
     }
 }

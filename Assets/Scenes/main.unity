@@ -3341,6 +3341,8 @@ MonoBehaviour:
   isUnlocked: 0
   openRotation: {x: -97.8, y: 7, z: 0}
   openSpeed: 100
+  audioSource: {fileID: 0}
+  openSound: {fileID: 8300000, guid: 54b57504dc0918e45bdd9e4785616d67, type: 3}
   hingePoint: {fileID: 1261679076}
 --- !u!1001 &88429863
 PrefabInstance:
@@ -19068,8 +19070,9 @@ MonoBehaviour:
   - {fileID: 502889414}
   - {fileID: 291071977}
   audioSource: {fileID: 0}
-  successSound: {fileID: 0}
-  errorSound: {fileID: 0}
+  openPanelSound: {fileID: 8300000, guid: bdb937e193ba409498d62ca8fd4d7120, type: 3}
+  errorSound: {fileID: 8300000, guid: e75acfcbc52a8db49b42d4e4b4da71b7, type: 3}
+  successSound: {fileID: 8300000, guid: 044b8bf3becd4874b8aeeb5f5fca725d, type: 3}
   linkedLid: {fileID: 87367946}
 --- !u!1001 &558482936
 PrefabInstance:
@@ -31666,6 +31669,7 @@ MonoBehaviour:
   vignetteController: {fileID: 2131617333}
   fallDamageThreshold: -9
   fallDamageIntensity: 0.5
+  fallImpactSound: {fileID: 8300000, guid: 2094689c7c06cb64fb9d97c6a7c87208, type: 3}
   crouchHeight: 1.05
   crouchSpeed: 2
   allowCrouch: 1
@@ -31722,6 +31726,7 @@ MonoBehaviour:
   maxDangerTime: 3
   vignetteController: {fileID: 2131617333}
   waterAudio: {fileID: 957690356}
+  drowningSound: {fileID: 8300000, guid: 758d59cba68adc44cacdb1adbf420f96, type: 3}
   drowningText: {fileID: 291336908}
   fadeController: {fileID: 694578755}
   playerMovement: {fileID: 957690350}
