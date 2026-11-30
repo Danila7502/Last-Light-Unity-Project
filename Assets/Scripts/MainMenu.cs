@@ -87,12 +87,14 @@ public sealed class MainMenu : MonoBehaviour
         if (title == null)
             CreateStyles();
 
-        float scale = Mathf.Min(Screen.height / 760f, Screen.width / 800f);
+        Rect safeArea = Screen.safeArea;
+        float scale = Mathf.Min(safeArea.height / 760f, safeArea.width / 800f);
         Matrix4x4 previous = GUI.matrix;
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-        float width = Screen.width / scale;
-        float height = Screen.height / scale;
-        float left = Mathf.Clamp(width * 0.065f, 34f, 115f);
+        var origin = new Vector3(safeArea.xMin, Screen.height - safeArea.yMax, 0f);
+        GUI.matrix = Matrix4x4.TRS(origin, Quaternion.identity, new Vector3(scale, scale, 1f));
+        float width = safeArea.width / scale;
+        float height = safeArea.height / scale;
+        float left = width * 0.14f;
         GUI.DrawTexture(new Rect(0f, 0f, Mathf.Max(width * 0.69f, left + ColumnWidth + 105f), height), scrim);
 
         GUI.Label(new Rect(left, height * 0.14f, ColumnWidth + 50f, 90f), "Last Light", title);

@@ -1,10 +1,12 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BoardedDoor : MonoBehaviour
 {
     [Header("Boards & Nails")]
-    public GameObject[] boards;   // 2 доски
-    public Nail[] nails;          // 4 гвоздя
+    public GameObject[] boards = Array.Empty<GameObject>();
+    public Nail[] nails = Array.Empty<Nail>();
 
     [Header("Door")]
     public DoorController door;
@@ -16,12 +18,12 @@ public class BoardedDoor : MonoBehaviour
     public AudioSource audioSource;
     public AudioClip boardFallSound; // Звук удара доски об пол
 
-    private int pulledCount = 0;
     private bool doorOpened = false;
 
     void Start()
     {
-        if (door != null) door.isLocked = true;
+        if (door != null && Array.Exists(nails, nail => nail != null))
+            door.isLocked = true;
         
         if (audioSource == null)
         {
@@ -30,46 +32,55 @@ public class BoardedDoor : MonoBehaviour
         audioSource.spatialBlend = 1f;
     }
 
-    public bool CanPullNail(Nail nail)
+    public bool HasRequiredTool => Inventory.Instance != null && Inventory.Instance.HasItem(requiredTool);
+
+    public bool CanPullNail(Nail nail, CrowbarManager crowbar)
     {
-        if (doorOpened) return false;
-        if (nail == null || nail.isPulled) return false;
-        
-        // Проверяем, что лом в руке (а не просто в инвентаре)
-           CrowbarManager crowbar = FindFirstObjectByType<CrowbarManager>();
-        if (crowbar == null || !crowbar.IsEquipped)
+        return !doorOpened && nail != null && nail.owner == this && !nail.isPulled &&
+            HasRequiredTool && crowbar != null && crowbar.IsEquipped;
+    }
+
+    public bool TryGetNailHit(Ray ray, float distance, out RaycastHit hit)
+    {
+        hit = default;
+        bool found = false;
+        foreach (Nail nail in nails)
         {
-            Debug.Log("Нужно взять лом в руку (нажмите J).");
-            return false;
+            if (nail != null && nail.isActiveAndEnabled && !nail.isPulled &&
+                nail.TryGetComponent(out Collider target) && target.Raycast(ray, out RaycastHit candidate, distance))
+            {
+                distance = candidate.distance;
+                hit = candidate;
+                found = true;
+            }
         }
-        
-        return true;
+        return found;
     }
 
     public void OnNailPulled(Nail nail)
     {
-        pulledCount++;
-        Debug.Log($"Гвоздей выдернуто: {pulledCount}/{nails.Length}");
+        if (doorOpened || Array.IndexOf(nails, nail) < 0)
+            return;
 
-        // Каждые 2 гвоздя снимаем одну доску
-        if (pulledCount % 2 == 0 && boards != null)
+        foreach (GameObject board in boards)
         {
-            int boardIndex = (pulledCount / 2) - 1;
-            if (boardIndex >= 0 && boardIndex < boards.Length && boards[boardIndex] != null)
+            if (board == null || !nail.transform.IsChildOf(board.transform))
+                continue;
+
+            if (!Array.Exists(nails, other => other != null && !other.isPulled &&
+                other.transform.IsChildOf(board.transform)))
             {
-                DropBoard(boards[boardIndex]);
+                DropBoard(board);
             }
+            break;
         }
 
-        if (pulledCount >= nails.Length && !doorOpened)
-        {
-            doorOpened = true;
-            if (door != null) 
-            {
-                door.isLocked = false;
-                Debug.Log("Дверь разблокирована.");
-            }
-        }
+        if (Array.Exists(nails, other => other != null && !other.isPulled))
+            return;
+
+        doorOpened = true;
+        if (door != null)
+            door.isLocked = false;
     }
 
     void DropBoard(GameObject board)
