@@ -1,8 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public class PlayerInteraction : MonoBehaviour
 {
+    private const float PickupAimTolerance = 0.035f;
+
     [Header("Ray")]
     public float range = 3f;
     public Camera playerCamera;
@@ -25,17 +30,78 @@ public class PlayerInteraction : MonoBehaviour
 
     public static bool RaycastTarget(Ray ray, float range, out RaycastHit hit)
     {
-        if (!GeneratorWires.RaycastInteraction(ray, range, out hit))
-            return false;
-
-        // A plank or the door can sit slightly in front of a nail's collider.
-        if (hit.collider.GetComponentInParent<Nail>() == null &&
-            hit.collider.GetComponentInParent<BoardedDoor>() is BoardedDoor door &&
-            door.TryGetNailHit(ray, Mathf.Min(range, hit.distance + 0.18f), out RaycastHit nailHit))
+        bool found = RaycastScene(ray, range, out hit);
+        if (found)
         {
-            hit = nailHit;
+            GeneratorWires.ResolveInteraction(ray, range, ref hit);
+
+            // A plank or the door can sit slightly in front of a nail's collider.
+            if (hit.collider.GetComponentInParent<Nail>() == null &&
+                hit.collider.GetComponentInParent<BoardedDoor>() is BoardedDoor door &&
+                door.TryGetNailHit(ray, Mathf.Min(range, hit.distance + 0.18f), out RaycastHit nailHit))
+            {
+                hit = nailHit;
+            }
+            if (HasInteraction(hit.collider))
+                return true;
         }
-        return true;
+
+        // Thin pickups tolerate a slight aim error, with a clear ray to each candidate.
+        Vector3 axis = Mathf.Abs(ray.direction.y) > 0.99f ? Vector3.forward : Vector3.up;
+        Vector3 right = Vector3.Cross(axis, ray.direction).normalized * PickupAimTolerance;
+        Vector3 up = Vector3.Cross(ray.direction, right);
+        float nearest = range;
+        bool foundPickup = false;
+        for (int i = 0; i < 4; i++)
+        {
+            Vector3 offset = i < 2 ? right : up;
+            if ((i & 1) != 0)
+                offset = -offset;
+            Ray nearby = new Ray(ray.origin, (ray.direction + offset).normalized);
+            if (!RaycastScene(nearby, nearest, out RaycastHit candidate) ||
+                candidate.collider.GetComponentInParent<Interactable>() is not { IsAvailablePickup: true })
+                continue;
+
+            nearest = candidate.distance;
+            hit = candidate;
+            foundPickup = true;
+        }
+
+        return found || foundPickup;
+    }
+
+    private static bool RaycastScene(Ray ray, float range, out RaycastHit hit)
+    {
+        if (!Physics.Raycast(ray, out hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+            return false;
+        if (CanBlockInteractionRay(hit.collider))
+            return true;
+
+        float nearest = float.PositiveInfinity;
+        foreach (RaycastHit candidate in Physics.RaycastAll(ray, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+        {
+            if (candidate.distance >= nearest || !CanBlockInteractionRay(candidate.collider))
+                continue;
+            hit = candidate;
+            nearest = candidate.distance;
+        }
+        return !float.IsPositiveInfinity(nearest);
+    }
+
+    internal static bool CanBlockInteractionRay(Collider collider)
+    {
+        return collider.GetComponentInParent<PlayerInteraction>() == null &&
+            (!collider.isTrigger || HasInteraction(collider));
+    }
+
+    private static bool HasInteraction(Collider collider)
+    {
+        return collider.GetComponentInParent<Interactable>() != null ||
+            collider.GetComponentInParent<GeneratorWires>() != null ||
+            collider.GetComponentInParent<KeypadController>() != null ||
+            collider.GetComponentInParent<CrateLid>() != null ||
+            collider.GetComponentInParent<DoorController>() != null ||
+            collider.GetComponentInParent<Nail>() != null;
     }
 
     void Update()
@@ -50,8 +116,16 @@ public class PlayerInteraction : MonoBehaviour
         bool hasHit = RaycastTarget(ray, range, out RaycastHit hit);
 
         Nail nailHit = hasHit ? hit.collider.GetComponentInParent<Nail>() : null;
+#if ENABLE_INPUT_SYSTEM
+        var interactKey = Keyboard.current?.eKey;
+        bool pressed = interactKey?.wasPressedThisFrame ?? Input.GetKeyDown(KeyCode.E);
+        bool held = interactKey?.isPressed ?? Input.GetKey(KeyCode.E);
+#else
+        bool pressed = Input.GetKeyDown(KeyCode.E);
+        bool held = Input.GetKey(KeyCode.E);
+#endif
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (pressed)
         {
             if (nailHit != null)
             {
@@ -77,7 +151,7 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        if (!Input.GetKey(KeyCode.E) || currentNail == null || nailHit != currentNail ||
+        if (!held || currentNail == null || nailHit != currentNail ||
             currentNail.owner == null || !currentNail.owner.CanPullNail(currentNail, crowbar))
         {
             ResetHold();
