@@ -34,6 +34,9 @@ public class Interactable : MonoBehaviour
     private bool AlreadyInInventory => uniquePickup && item != null && Inventory.Instance != null &&
         Inventory.Instance.HasItem(item.itemName);
 
+    internal bool IsAvailablePickup => isActiveAndEnabled && isPickup && item != null &&
+        !hasBeenPickedUp && !AlreadyInInventory;
+
     public virtual string GetPrompt()
     {
         if (AlreadyInInventory)

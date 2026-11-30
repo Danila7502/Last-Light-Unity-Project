@@ -137,14 +137,11 @@ public class GeneratorWires : MonoBehaviour
         }
     }
 
-    public static bool RaycastInteraction(Ray ray, float range, out RaycastHit hit)
+    internal static void ResolveInteraction(Ray ray, float range, ref RaycastHit hit)
     {
-        if (!Physics.Raycast(ray, out hit, range))
-            return false;
-
         if (!PanelsByHousing.TryGetValue(hit.collider, out GeneratorWires panel) ||
             Vector3.Dot(ray.direction, panel.outward) >= 0f)
-            return true;
+            return;
 
         // Ignore this housing only if the ray actually reaches its recessed panel.
         bool found = panel.interactionCollider.Raycast(ray, out RaycastHit face, range);
@@ -155,17 +152,17 @@ public class GeneratorWires : MonoBehaviour
             face = control;
         }
         if (!found)
-            return true;
+            return;
 
-        foreach (RaycastHit obstruction in Physics.RaycastAll(ray, face.distance))
+        foreach (RaycastHit obstruction in Physics.RaycastAll(ray, face.distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
             if (obstruction.collider != panel.housingCollider &&
-                obstruction.collider != face.collider)
-                return true;
+                obstruction.collider != face.collider &&
+                PlayerInteraction.CanBlockInteractionRay(obstruction.collider))
+                return;
         }
 
         hit = face;
-        return true;
     }
 
     private void OnEnable()
