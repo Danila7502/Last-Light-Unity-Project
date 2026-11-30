@@ -2,11 +2,11 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
-
+ 
 public sealed class MainMenu : MonoBehaviour
 {
     [SerializeField] private Font menuFont;
-    [SerializeField] private string gameplayScene = "main";
+    [SerializeField] private string gameplayScene = "Main";
     [SerializeField] private Shader mistShader;
     [SerializeField] private VideoClip arrivalClip;
     [SerializeField] private AudioClip arrivalAmbience;
