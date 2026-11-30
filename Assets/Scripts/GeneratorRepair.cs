@@ -33,6 +33,12 @@ public class GeneratorRepair : MonoBehaviour
 
     public bool PartInstalled { get; private set; }
     public bool IsRunning { get; private set; }
+    public bool HasPower { get; private set; }
+
+    private void Awake()
+    {
+        SetPower(false);
+    }
 
     // === НОВЫЕ СВОЙСТВА ДЛЯ ПРОВЕРКИ ПРЕДМЕТОВ ===
     public bool HasPart => Inventory.Instance != null && Inventory.Instance.items.Contains(repairPart);
@@ -88,7 +94,6 @@ public class GeneratorRepair : MonoBehaviour
         leverTarget = CreateTarget("Пусковой рычаг", handle,
             handle.TransformPoint(gripBounds.center) + outward * 0.025f, handle.rotation,
             gripSize, LeverPrompt, PullLever);
-        SetPower(false);
     }
 
     private void MatchPickupScale()
@@ -277,6 +282,7 @@ public class GeneratorRepair : MonoBehaviour
 
     private void SetPower(bool enabled)
     {
+        HasPower = enabled;
         if (poweredLights == null)
             return;
         foreach (Light lamp in poweredLights)

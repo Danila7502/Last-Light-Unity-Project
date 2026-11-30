@@ -6,18 +6,18 @@ public class InteractionPrompt : MonoBehaviour
     public TMP_Text promptText;
     public float range = 3f;
     public Camera playerCamera;
+    private CrowbarManager crowbar;
+    private PlayerInteraction interaction;
+
+    private void Start()
+    {
+        crowbar = playerCamera.GetComponentInParent<CrowbarManager>();
+        interaction = playerCamera.GetComponentInParent<PlayerInteraction>();
+    }
 
     void Update()
     {
-        // --- ДОБАВИТЬ ЭТУ СТРОКУ ---
-        if (KeypadController.IsPanelOpen)
-        {
-            promptText.enabled = false;
-            return;
-        }
-        // ---------------------------
-
-        if (InventoryUI.IsModal)
+        if (KeypadController.IsPanelOpen || InventoryUI.IsModal)
         {
             promptText.enabled = false;
             return;
@@ -25,36 +25,32 @@ public class InteractionPrompt : MonoBehaviour
 
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
-        if (GeneratorWires.RaycastInteraction(ray, range, out RaycastHit hit))
+        if (PlayerInteraction.RaycastTarget(ray, range, out RaycastHit hit))
         {
             // --- 1. Гвоздь (проверяем ПЕРВЫМ) ---
             Nail nail = hit.collider.GetComponentInParent<Nail>();
-            if (nail != null && !nail.isPulled)
+            if (nail != null && !nail.isPulled && nail.owner != null)
             {
-                BoardedDoor boardedDoor = nail.GetComponentInParent<BoardedDoor>();
-                CrowbarManager crowbar = FindFirstObjectByType<CrowbarManager>(); // Исправлено предупреждение
-                
-                bool hasCrowbarInHand = crowbar != null && crowbar.IsEquipped;
-                bool hasCrowbarInInv = Inventory.Instance != null && Inventory.Instance.HasItem(boardedDoor.requiredTool);
-
-                if (!hasCrowbarInInv)
+                if (!nail.owner.HasRequiredTool)
                 {
                     promptText.text = "Заколочено. Нужен лом";
                 }
-                else if (!hasCrowbarInHand)
+                else if (!nail.owner.CanPullNail(nail, crowbar))
                 {
                     promptText.text = "Нужно взять лом в руку (J)";
                 }
                 else
                 {
-                    promptText.text = "Удерживайте E — вытащить гвоздь";
+                    float progress = interaction != null ? interaction.GetPryProgress(nail) : 0f;
+                    promptText.text = progress > 0f ? $"Выдёргиваем гвоздь… {Mathf.RoundToInt(progress * 100f)}%"
+                        : "Удерживайте E — вытащить гвоздь";
                 }
                 
                 promptText.enabled = true;
                 return;
             }
 
-                        GeneratorWires wires = hit.collider.GetComponentInParent<GeneratorWires>();
+            GeneratorWires wires = hit.collider.GetComponentInParent<GeneratorWires>();
             if (wires != null)
             {
                 if (wires.IsComplete)
@@ -75,13 +71,6 @@ public class InteractionPrompt : MonoBehaviour
                 }
                 
                 promptText.enabled = !wires.IsOpen;
-                return;
-            }
-
-            // --- Проверка на Кодовый Замок ---
-            if (KeypadController.IsPanelOpen)
-            {
-                promptText.enabled = false;
                 return;
             }
 

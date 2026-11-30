@@ -7,6 +7,7 @@ public class Interactable : MonoBehaviour
     public string description = "Описание";
     public Item item;           
     public bool isPickup = false;
+    [SerializeField] private bool uniquePickup;
     public string promptText = "Нажмите E";
 
     [Header("Звук подбора")]
@@ -30,13 +31,21 @@ public class Interactable : MonoBehaviour
         audioSource.maxDistance = 15f;
     }
 
-    public virtual string GetPrompt() => item != null && !string.IsNullOrWhiteSpace(item.noteText)
-        ? "Нажмите E — прочитать записку" : promptText;
+    private bool AlreadyInInventory => uniquePickup && item != null && Inventory.Instance != null &&
+        Inventory.Instance.HasItem(item.itemName);
+
+    public virtual string GetPrompt()
+    {
+        if (AlreadyInInventory)
+            return $"{item.itemName} уже в инвентаре";
+        return item != null && !string.IsNullOrWhiteSpace(item.noteText)
+            ? "Нажмите E — прочитать записку" : promptText;
+    }
 
     public virtual void OnInteract()
     {
         // 1. МГНОВЕННАЯ БЛОКИРОВКА: если уже подбираем, выходим из метода
-        if (hasBeenPickedUp) return;
+        if (hasBeenPickedUp || AlreadyInInventory) return;
 
         if (isPickup && item != null)
         {

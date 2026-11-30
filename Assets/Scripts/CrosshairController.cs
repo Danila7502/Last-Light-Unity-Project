@@ -19,7 +19,7 @@ public class CrosshairController : MonoBehaviour
 
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (PlayerInteraction.RaycastTarget(ray, range, out RaycastHit hit))
         {
             // √воздь (провер€ем первым Ч он дочерний к двери)
             if (hit.collider.GetComponentInParent<Nail>() != null)

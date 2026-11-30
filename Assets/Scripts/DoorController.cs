@@ -17,6 +17,8 @@ public class DoorController : MonoBehaviour
     public AudioClip lockedSound;    // Звук "дверь заперта" (глухой стук)
     public AudioClip unlockSound;    // Звук поворота ключа / отпирания
 
+    public bool IsOpen => isOpen;
+
     private bool isOpen = false;
     private Quaternion closedRotation;
     private Quaternion openRotation;
