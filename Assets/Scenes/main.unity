@@ -4340,6 +4340,7 @@ MonoBehaviour:
     \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u0432 \u0433\u0430\u0440\u0430\u0436"
   item: {fileID: 11400000, guid: e49c9f19f4e12be479f18d72ce21489d, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u043A\u043B\u044E\u0447 \u043E\u0442
     \u0433\u0430\u0440\u0430\u0436\u0430"
   pickupSound: {fileID: 8300000, guid: e9bbfc60c93619f458be6e1e1ca55e4a, type: 3}
@@ -6323,6 +6324,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0445\u043E\u043B\u043E\u0434\u0438\u043B\u044C\u043D\u0438\u043A\u0435"
   item: {fileID: 11400000, guid: 9923119447f7ac746bb71bbfa179f3d7, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &175667717
@@ -7129,6 +7131,312 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 98d685e714cc9cf44a86408ae8c8efa5, type: 3}
+--- !u!4 &214100101 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 49b3d70f3b0cf2645ba47b5b9a1a137a, type: 3}
+  m_PrefabInstance: {fileID: 1143906871}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &214100102 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a5eb1a0f40fa2ad4382313a0cde02240, type: 3}
+  m_PrefabInstance: {fileID: 1660060640}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &214100103 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7a8077ade2e63f841a62f8074663493e, type: 3}
+  m_PrefabInstance: {fileID: 1423644957}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &214100104 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f5243b3ee0496ba499b7a1fd6fbb436d, type: 3}
+  m_PrefabInstance: {fileID: 1455691075}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &214100110 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
+  m_PrefabInstance: {fileID: 279265544}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &214100111
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100110}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.29, y: 0.16, z: 0.15}
+  m_Center: {x: -0.0144, y: 0.02, z: 0}
+--- !u!114 &214100112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ef0a13a1fe30c4ebaf2c262e0366c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemName: "\u0424\u043E\u043D\u0430\u0440\u0438\u043A"
+  description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  item: {fileID: 11400000, guid: 7c55230724bd224449a31bf995d848ca, type: 2}
+  isPickup: 1
+  uniquePickup: 1
+  promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u043D\u0430\u0440\u0438\u043A
+    (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
+  pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
+--- !u!1 &214100113 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
+  m_PrefabInstance: {fileID: 385469182}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &214100114
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100113}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.29, y: 0.16, z: 0.15}
+  m_Center: {x: -0.0144, y: 0.02, z: 0}
+--- !u!114 &214100115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ef0a13a1fe30c4ebaf2c262e0366c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemName: "\u0424\u043E\u043D\u0430\u0440\u0438\u043A"
+  description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  item: {fileID: 11400000, guid: 7c55230724bd224449a31bf995d848ca, type: 2}
+  isPickup: 1
+  uniquePickup: 1
+  promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u043D\u0430\u0440\u0438\u043A
+    (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
+  pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
+--- !u!82 &214100116
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100110}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &214100120
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214100113}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &216464540
 GameObject:
   m_ObjectHideFlags: 0
@@ -8098,6 +8406,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0432 \u043F\u0435\u0447\u0438"
   item: {fileID: 11400000, guid: 136bcf1614077f544a9596bd183c95d2, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &244783050
@@ -9571,6 +9880,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 09ff9cbb6d2e4da4692ddb9ef4c73a62, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -9733,6 +10043,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 214100112}
+    - targetCorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 214100116}
   m_SourcePrefab: {fileID: 100100000, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
 --- !u!1 &283495773
 GameObject:
@@ -11892,6 +12205,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 3 \u044D\u0442\u0430\u0436\u0435"
   item: {fileID: 11400000, guid: 6d1483d1c0cd92b4c9ae41541b2287c2, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &345964643
@@ -13453,6 +13767,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 214100115}
+    - targetCorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 214100120}
   m_SourcePrefab: {fileID: 100100000, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
 --- !u!1 &393541061
 GameObject:
@@ -13481,8 +13798,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fce65dc42bb1f124faa7c0e2e0f57b1e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   startsOn: 0
   beamShader: {fileID: 4800000, guid: 18117b12337edd44594dec14e99a9932, type: 3}
   lampHead: {fileID: 214100101}
@@ -13763,6 +14080,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 09ff9cbb6d2e4da4692ddb9ef4c73a62, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -21073,6 +21391,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: ca12f7be21d7301459208c1d0f04ea66, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -22574,8 +22893,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bcfbdb4c1cea81848a338a0bc67c0cfd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   generator: {fileID: 1423644964}
   lighthouse: {fileID: 393541062}
   levers:
@@ -23086,6 +23405,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u043A\u0440\u0435\u0441\u043B\u0435"
   item: {fileID: 11400000, guid: 9a922c0f9c0edeb418d19edb77292f5a, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443 "
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &650329166
@@ -24628,6 +24948,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 09ff9cbb6d2e4da4692ddb9ef4c73a62, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -25373,6 +25694,7 @@ MonoBehaviour:
     \u043C\u0430\u044F\u043A\u0430"
   item: {fileID: 11400000, guid: 0f6b8c00a85f5b14b90f6a5362c9de42, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u043A\u043B\u044E\u0447 \u043E\u0442
     \u043C\u0430\u044F\u043A\u0430"
   pickupSound: {fileID: 8300000, guid: e9bbfc60c93619f458be6e1e1ca55e4a, type: 3}
@@ -26057,6 +26379,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 7821ff9e3f769a74f950edb171c8d069, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0438\u0437\u043E\u043B\u0435\u043D\u0442\u0443
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -28224,6 +28547,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u043A\u0440\u043E\u0432\u0430\u0442\u0438"
   item: {fileID: 11400000, guid: bba1a5fbdbfaa954dafd7603719babae, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &809023583
@@ -29282,6 +29606,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0441 \u0446\u0438\u0444\u0440\u043E\u0439"
   item: {fileID: 11400000, guid: 34934b2fac1b6484d9382b523a83ecb9, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &843128774
@@ -32019,6 +32344,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: ca12f7be21d7301459208c1d0f04ea66, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -32161,6 +32487,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: e1549624abeff274b9ff74dc537dcef8, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0432\u0435\u0440\u0442\u043A\u0443
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -32694,6 +33021,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0432 \u0433\u0430\u0440\u0430\u0436\u0435"
   item: {fileID: 11400000, guid: cd77157b18dd1ef40835bef8cb94e434, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &945978458
@@ -33006,6 +33334,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 7821ff9e3f769a74f950edb171c8d069, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0438\u0437\u043E\u043B\u0435\u043D\u0442\u0443
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -36148,6 +36477,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0443 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438"
   item: {fileID: 11400000, guid: 251f960998d8998428241833da7ee25d, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!65 &1024157685
@@ -37047,6 +37377,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 09ff9cbb6d2e4da4692ddb9ef4c73a62, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -37565,6 +37896,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: ca12f7be21d7301459208c1d0f04ea66, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -39737,6 +40069,7 @@ MonoBehaviour:
     \u043A \u043B\u0430\u043C\u043F\u0435 \u043C\u0430\u044F\u043A\u0430"
   item: {fileID: 0}
   isPickup: 0
+  uniquePickup: 0
   promptText: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E"
   pickupSound: {fileID: 0}
 --- !u!82 &1098882769
@@ -40590,6 +40923,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 0}
   isPickup: 0
+  uniquePickup: 0
   promptText: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E"
   pickupSound: {fileID: 0}
 --- !u!82 &1110810676
@@ -41241,6 +41575,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u043F\u0443\u043B\u044C\u0442\u0435"
   item: {fileID: 11400000, guid: 9ec03ad1d72b66c469f28ca89e48837c, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1135272555
@@ -42215,6 +42550,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0443 \u044F\u0449\u0438\u043A\u0430"
   item: {fileID: 11400000, guid: 79b66ef3c4e264347ba86fecc3c42138, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1167521444
@@ -42812,6 +43148,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: e1549624abeff274b9ff74dc537dcef8, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0432\u0435\u0440\u0442\u043A\u0443
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -43141,6 +43478,7 @@ MonoBehaviour:
   description: "\u0412\u044B\u0440\u044B\u0432\u0430\u0435\u0442 \u0433\u0432\u043E\u0437\u0434\u0438"
   item: {fileID: 11400000, guid: 8c328b23772db084f81ac75f8475fa78, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u043B\u043E\u043C"
   pickupSound: {fileID: 8300000, guid: 930ddb7703c11074dba5612709a3d6b9, type: 3}
 --- !u!65 &1193690588
@@ -46359,6 +46697,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438"
   item: {fileID: 11400000, guid: 23b0aa27494fc65408981303315f7a5e, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1286018042
@@ -49590,6 +49929,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 7821ff9e3f769a74f950edb171c8d069, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0438\u0437\u043E\u043B\u0435\u043D\u0442\u0443
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -50279,6 +50619,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: ca12f7be21d7301459208c1d0f04ea66, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -50939,6 +51280,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: 09ff9cbb6d2e4da4692ddb9ef4c73a62, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -52815,6 +53157,7 @@ MonoBehaviour:
     \u0434\u043B\u044F \u043F\u043E\u0447\u0438\u043D\u043A\u0438 \u0433\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440\u0430"
   item: {fileID: 11400000, guid: cc64e81ac9ad9334aaf51c4cd002c95a, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u043F\u0440\u043E\u0432\u043E\u0434\u0430"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
 --- !u!65 &1437145844
@@ -53676,6 +54019,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0442\u0443\u043C\u0431\u0435"
   item: {fileID: 11400000, guid: ed4bc7a9de476044cad8eed950a7bd4b, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1459081478
@@ -57064,6 +57408,7 @@ MonoBehaviour:
     \u0432 \u043C\u0430\u044F\u043A"
   item: {fileID: 11400000, guid: e08a1b16a0c199942a82c624fffd5c03, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443 "
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1563842798
@@ -58930,6 +59275,7 @@ MonoBehaviour:
     \u0434\u043B\u044F \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u0433\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440\u0430"
   item: {fileID: 11400000, guid: b0e89fd25bb31ad4091791336497528e, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u044C
     \u043E\u0442 \u0433\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440\u0430"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -60647,6 +60993,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 0}
   isPickup: 0
+  uniquePickup: 0
   promptText: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E"
   pickupSound: {fileID: 0}
 --- !u!65 &1664226848
@@ -61665,6 +62012,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0442\u043E\u043B\u0435 "
   item: {fileID: 11400000, guid: 0ee4eb3fa13025f4899b0a960506347d, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1686843973
@@ -62334,6 +62682,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upperDoor: {fileID: 1347168720}
   lowerDoor: {fileID: 1347168719}
+  stoveDoorSound: {fileID: 8300000, guid: 2589bbeee61dc1a4caff238f0c9f8e1d, type: 3}
 --- !u!1001 &1704333135
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62454,6 +62803,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0444\u043B\u0430\u043C\u0438\u043D\u0433\u043E "
   item: {fileID: 11400000, guid: fd52b2722093d6349a9526b23c1f01d7, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1704333142
@@ -62673,6 +63023,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 2 \u044D\u0442\u0430\u0436\u0435"
   item: {fileID: 11400000, guid: 06b82a36f80f3cd479b5b14302cffb2a, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1707947342
@@ -65313,6 +65664,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0441 \u0446\u0438\u0444\u0440\u043E\u0439"
   item: {fileID: 11400000, guid: ed9c8267b4a2dc74390d98306a21278d, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1769010384
@@ -65943,6 +66295,7 @@ MonoBehaviour:
   description: "\u0417\u0430\u043F\u0438\u0441\u043A\u0430 \u0441 \u0446\u0438\u0444\u0440\u043E\u0439"
   item: {fileID: 11400000, guid: 700dfc492e22e064bb19c470a985a4d0, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443"
   pickupSound: {fileID: 8300000, guid: 4f658ca122ae2544cb5ce0f8882f932e, type: 3}
 --- !u!82 &1793154458
@@ -66813,6 +67166,7 @@ MonoBehaviour:
     \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u0432 \u0434\u043E\u043C"
   item: {fileID: 11400000, guid: 1a7236182cfc93c4492532cf5af0c430, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u043A\u043B\u044E\u0447 \u043E\u0442
     \u0434\u043E\u043C\u0430"
   pickupSound: {fileID: 8300000, guid: e9bbfc60c93619f458be6e1e1ca55e4a, type: 3}
@@ -70195,8 +70549,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 622d9bb7c6e294d4f9d55229da41d49f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player: {fileID: 957690349}
-  offset: {x: 0, y: 15, z: 0}
   shelters:
   - building: {fileID: 214100102}
     center: {x: 3.066, y: 5.2, z: 5.52}
@@ -70222,6 +70574,8 @@ MonoBehaviour:
     center: {x: -3.807, y: 5.42, z: -0.473}
     size: {x: 3.75, y: 7.1, z: 3.15}
     yaw: 0
+  player: {fileID: 957690349}
+  offset: {x: 0, y: 15, z: 0}
   smoothFollow: 1
   smoothSpeed: 5
 --- !u!1001 &1914043768
@@ -70880,6 +71234,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 11400000, guid: ca12f7be21d7301459208c1d0f04ea66, type: 2}
   isPickup: 1
+  uniquePickup: 0
   promptText: "\u0412\u0437\u044F\u0442\u044C \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438
     (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
   pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
@@ -71365,6 +71720,7 @@ MonoBehaviour:
   description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
   item: {fileID: 0}
   isPickup: 0
+  uniquePickup: 0
   promptText: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E"
   pickupSound: {fileID: 0}
 --- !u!65 &1956609042
@@ -76010,118 +76366,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ac8efb728f1fb9b4092c4df591c827ca, type: 3}
---- !u!4 &214100101 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 49b3d70f3b0cf2645ba47b5b9a1a137a, type: 3}
-  m_PrefabInstance: {fileID: 1143906871}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &214100102 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a5eb1a0f40fa2ad4382313a0cde02240, type: 3}
-  m_PrefabInstance: {fileID: 1660060640}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &214100103 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7a8077ade2e63f841a62f8074663493e, type: 3}
-  m_PrefabInstance: {fileID: 1423644957}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &214100104 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f5243b3ee0496ba499b7a1fd6fbb436d, type: 3}
-  m_PrefabInstance: {fileID: 1455691075}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &214100110 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
-  m_PrefabInstance: {fileID: 279265544}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &214100111
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 214100110}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.29, y: 0.16, z: 0.15}
-  m_Center: {x: -0.0144, y: 0.02, z: 0}
---- !u!114 &214100112
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 214100110}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39ef0a13a1fe30c4ebaf2c262e0366c4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  itemName: "\u0424\u043E\u043D\u0430\u0440\u0438\u043A"
-  description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
-  item: {fileID: 11400000, guid: 7c55230724bd224449a31bf995d848ca, type: 2}
-  isPickup: 1
-  uniquePickup: 1
-  promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u043D\u0430\u0440\u0438\u043A
-    (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
-  pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
---- !u!1 &214100113 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2619946338276233050, guid: c50ec0302ecccfe45ba5b37f5b9ece0b, type: 3}
-  m_PrefabInstance: {fileID: 385469182}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &214100114
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 214100113}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.29, y: 0.16, z: 0.15}
-  m_Center: {x: -0.0144, y: 0.02, z: 0}
---- !u!114 &214100115
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 214100113}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39ef0a13a1fe30c4ebaf2c262e0366c4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  itemName: "\u0424\u043E\u043D\u0430\u0440\u0438\u043A"
-  description: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
-  item: {fileID: 11400000, guid: 7c55230724bd224449a31bf995d848ca, type: 2}
-  isPickup: 1
-  uniquePickup: 1
-  promptText: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u043D\u0430\u0440\u0438\u043A
-    (\u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u0415)"
-  pickupSound: {fileID: 8300000, guid: 7974ebe1d0f3fe649bdd613958540ec0, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

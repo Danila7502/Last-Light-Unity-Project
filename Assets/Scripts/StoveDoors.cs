@@ -5,6 +5,9 @@ public class StoveDoors : MonoBehaviour
     [SerializeField] private Transform upperDoor;
     [SerializeField] private Transform lowerDoor;
 
+    [Header("Звук")]
+    public AudioClip stoveDoorSound; // Звук открытия/закрытия (скрип металла)
+
     private void Awake()
     {
         AddDoor(upperDoor, "Верхняя дверца", 3.85f, 0.28f);
@@ -30,8 +33,16 @@ public class StoveDoors : MonoBehaviour
         var controller = hinge.AddComponent<DoorController>();
         controller.openAngle = -95f;
         controller.openSpeed = 9f;
+        
+        // === НОВОЕ: Передаём звук в DoorController ===
+        if (stoveDoorSound != null)
+        {
+            controller.openSound = stoveDoorSound;
+        }
+        // =============================================
+
         hinge.AddComponent<WorldAction>().Configure(
-            () => "Нажмите E — " + (controller.IsOpen ? "закрыть дверцу" : "открыть дверцу"),
+            () => "Нажмите E — " + (controller.isLocked ? "дверца заперта" : (controller.IsOpen ? "закрыть дверцу" : "открыть дверцу")), // Добавлена проверка isLocked для безопасности
             controller.Interact);
     }
 }
