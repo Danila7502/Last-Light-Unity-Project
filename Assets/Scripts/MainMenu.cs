@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
@@ -10,6 +11,14 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private VideoClip arrivalClip;
     [SerializeField] private AudioClip arrivalAmbience;
 
+    // === АУДИО ===
+    [Header("Аудио")]
+    [SerializeField] private AudioClip menuMusic;        // Фоновая музыка меню
+    [SerializeField] private AudioClip clickSound;       // Звук нажатия на кнопку
+    [Range(0f, 1f)] [SerializeField] private float menuMusicVolume = 0.3f;
+    [Range(0f, 1f)] [SerializeField] private float clickVolume = 0.7f;
+    [SerializeField] private float musicFadeDuration = 1.5f;
+
     private enum Page { Home, Settings, Controls, Quit }
     private Page page;
     private AsyncOperation loading;
@@ -20,20 +29,30 @@ public sealed class MainMenu : MonoBehaviour
     private GUIStyle subtitle;
     private GUIStyle body;
     private GUIStyle button;
+    private GUIStyle buttonHover;    // Стиль для наведённой кнопки (жирный)
     private bool focusFirst = true;
     private ArrivalOpening arrival;
     private const float ColumnWidth = 385f;
+    
     private static readonly Color TextColor = new Color(0.91f, 0.93f, 0.89f);
     private static readonly Color Muted = new Color(0.67f, 0.75f, 0.75f);
     private static readonly Color MistGreen = new Color(0.68f, 0.81f, 0.77f);
+
+    // === АУДИО-КОМПОНЕНТЫ ===
+    private AudioSource musicSource;
+    private AudioSource sfxSource;
 
     private void Awake()
     {
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        SetupAudio();
+
         if (mistShader != null)
             CreateSeaMist();
+            
         scrim = new Texture2D(64, 1, TextureFormat.RGBA32, false);
         scrim.wrapMode = TextureWrapMode.Clamp;
         for (int i = 0; i < scrim.width; i++)
@@ -42,6 +61,26 @@ public sealed class MainMenu : MonoBehaviour
             scrim.SetPixel(i, 0, new Color(0.055f, 0.087f, 0.11f, alpha));
         }
         scrim.Apply(false, true);
+    }
+
+    private void SetupAudio()
+    {
+        // Фоновая музыка (зацикленная)
+        musicSource = gameObject.AddComponent<AudioSource>();
+        musicSource.playOnAwake = false;
+        musicSource.loop = true;
+        musicSource.spatialBlend = 0f;
+        musicSource.volume = menuMusicVolume;
+        if (menuMusic != null)
+        {
+            musicSource.clip = menuMusic;
+            musicSource.Play();
+        }
+
+        // Источник для звуков интерфейса (только клик)
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+        sfxSource.spatialBlend = 0f;
     }
 
     private void CreateSeaMist()
@@ -97,7 +136,7 @@ public sealed class MainMenu : MonoBehaviour
         float left = width * 0.14f;
         GUI.DrawTexture(new Rect(0f, 0f, Mathf.Max(width * 0.69f, left + ColumnWidth + 105f), height), scrim);
 
-        GUI.Label(new Rect(left, height * 0.14f, ColumnWidth + 50f, 90f), "Last Light", title);
+        GUI.Label(new Rect(left, height * 0.14f, ColumnWidth + 500f, 90f), "The Last Light", title);
         Fill(new Rect(left, height * 0.14f + 96f, 58f, 2f), MistGreen);
 
         GUILayout.BeginArea(new Rect(left, height * 0.14f + 130f, ColumnWidth, height * 0.76f));
@@ -177,16 +216,42 @@ public sealed class MainMenu : MonoBehaviour
 
     private bool MenuButton(string label)
     {
+        // Получаем прямоугольник кнопки на основе базового стиля (для стабильности макета)
         Rect row = GUILayoutUtility.GetRect(GUIContent.none, button, GUILayout.Height(48f), GUILayout.ExpandWidth(true));
+        
+        // Проверяем наведение и фокус
+        bool isHovered = row.Contains(Event.current.mousePosition);
+        bool isFocused = GUI.GetNameOfFocusedControl() == label;
+        bool highlighted = isHovered || isFocused;
+
+        // Используем жирный стиль только если кнопка подсвечена
+        GUIStyle currentStyle = highlighted ? buttonHover : button;
+
         GUI.SetNextControlName(label);
-        bool clicked = GUI.Button(row, label, button);
+        bool clicked = GUI.Button(row, label, currentStyle);
+
+        // Звук клика
+        if (clicked)
+        {
+            PlayClickSound();
+        }
+
+        // Рисуем декоративные линии (как в оригинале)
         if (Event.current.type == EventType.Repaint)
         {
-            bool highlighted = row.Contains(Event.current.mousePosition) || GUI.GetNameOfFocusedControl() == label;
             Fill(new Rect(row.x, row.y + 8f, highlighted ? 3f : 1f, row.height - 16f), highlighted ? MistGreen : Muted);
             Fill(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(0.68f, 0.81f, 0.77f, 0.22f));
         }
+        
         return clicked;
+    }
+
+    private void PlayClickSound()
+    {
+        if (sfxSource != null && clickSound != null)
+        {
+            sfxSource.PlayOneShot(clickSound, clickVolume);
+        }
     }
 
     private void SetPage(Page next)
@@ -200,6 +265,33 @@ public sealed class MainMenu : MonoBehaviour
     private void StartGame()
     {
         PlayerPrefs.Save();
+
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            StartCoroutine(FadeOutMusicAndStart());
+            return;
+        }
+
+        BeginGameLoad();
+    }
+
+    private IEnumerator FadeOutMusicAndStart()
+    {
+        float startVolume = musicSource.volume;
+        float elapsed = 0f;
+        while (elapsed < musicFadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = elapsed / musicFadeDuration;
+            musicSource.volume = Mathf.Lerp(startVolume, 0f, t);
+            yield return null;
+        }
+        musicSource.Stop();
+        BeginGameLoad();
+    }
+
+    private void BeginGameLoad()
+    {
         if (arrivalClip != null)
         {
             arrival = gameObject.AddComponent<ArrivalOpening>();
@@ -239,11 +331,29 @@ public sealed class MainMenu : MonoBehaviour
         {
             font = menuFont, fontSize = 17, normal = { textColor = Muted }, padding = new RectOffset(1, 1, 5, 5)
         };
+        
+        // Базовый стиль кнопки
         button = new GUIStyle
         {
-            font = menuFont, fontSize = 21, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(18, 8, 0, 0),
-            normal = { textColor = TextColor }, hover = { textColor = MistGreen },
-            active = { textColor = Color.white }, focused = { textColor = MistGreen }
+            font = menuFont, 
+            fontSize = 21, 
+            fontStyle = FontStyle.Normal, 
+            alignment = TextAnchor.MiddleLeft, 
+            padding = new RectOffset(18, 8, 0, 0),
+            normal = { textColor = TextColor }, 
+            hover = { textColor = MistGreen },
+            active = { textColor = Color.white }, 
+            focused = { textColor = MistGreen }
+        };
+        
+        // Стиль при наведении: НАСЛЕДУЕТ все размеры от button, чтобы не было скачков макета!
+        // Меняем только жирность и базовый цвет текста
+        buttonHover = new GUIStyle(button)
+        {
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = MistGreen },
+            hover = { textColor = MistGreen },
+            focused = { textColor = MistGreen }
         };
     }
 
