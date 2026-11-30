@@ -308,7 +308,7 @@ public class InventoryUI : MonoBehaviour
     private void DrawBelt(float width, float height)
     {
         var items = Inventory.Instance.items;
-        const int slots = 4;
+        const int slots = 8;
         const float size = 40f;
         const float gap = 3f;
         const float panelWidth = slots * size + (slots - 1) * gap + 8f;
