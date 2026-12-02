@@ -7131,11 +7131,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 98d685e714cc9cf44a86408ae8c8efa5, type: 3}
---- !u!4 &214100101 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 49b3d70f3b0cf2645ba47b5b9a1a137a, type: 3}
-  m_PrefabInstance: {fileID: 1143906871}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &214100102 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a5eb1a0f40fa2ad4382313a0cde02240, type: 3}
@@ -12746,6 +12741,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2809823, y: 3.2439916, z: 4.014929}
   m_Center: {x: 0.0017792576, y: 0.19675373, z: -0.052114647}
+--- !u!4 &363182520 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
+  m_PrefabInstance: {fileID: 1884582131}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &365355080
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13666,7 +13666,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startsOn: 0
   beamShader: {fileID: 4800000, guid: 18117b12337edd44594dec14e99a9932, type: 3}
-  lampHead: {fileID: 214100101}
+  lampHead: {fileID: 363182520}
   degreesPerSecond: 22
   reach: 68
   lightColor: {r: 1, g: 0.91, b: 0.71, a: 1}
@@ -69624,19 +69624,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.91667277
+      value: 0.8531452
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.39963874
+      value: 0.5216735
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -69644,7 +69644,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -47.111
+      value: -1377.111
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
