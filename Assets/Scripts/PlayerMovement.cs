@@ -48,6 +48,11 @@ public class PlayerMovement : MonoBehaviour
         float sensitivity = mouseSensitivity * GameSettings.Sensitivity;
         float mouseX = Input.GetAxis("Mouse X") * sensitivity;
         float mouseY = Input.GetAxis("Mouse Y") * sensitivity;
+
+        // Инверсия мыши по Y
+        if (GameSettings.InvertMouse)
+            mouseY = -mouseY;
+
         xRotation = Mathf.Clamp(xRotation - mouseY, -90f, 90f);
 
         cameraHolder.localRotation = Quaternion.Euler(xRotation, 0f, 0f);

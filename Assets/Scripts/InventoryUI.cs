@@ -17,17 +17,15 @@ public class InventoryUI : MonoBehaviour
     private static readonly Color EmptySlot = new Color32(22, 30, 31, 78);
     private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.55f);
 
-    // Радиусы скоса углов (0 = острые углы)
-    private const float PanelCut = 1f;
-    private const float ButtonCut = 1f;
-    private const float Border = 1f;
-
     private static InventoryUI instance;
     private PlayerMovement movement;
     private PlayerMovement pausedMovement;
     private Item reading;
     private bool showingBag;
     private bool showingPauseMenu;
+    private bool showingSettings;
+    private bool showingControls;
+    private SettingsUI settingsUI;
     private Vector2 scroll;
     private Vector2 noteScroll;
 
@@ -40,12 +38,14 @@ public class InventoryUI : MonoBehaviour
     private GUIStyle achievementTitle;
     private GUIStyle achievementText;
     private GUIStyle okButtonStyle;
-    private GUIStyle menuTitle;       // "Меню" — крупный, по центру
-    private GUIStyle menuButton;      // Кнопки меню паузы
+    private GUIStyle menuTitle;
+    private GUIStyle menuButton;
+    private GUIStyle controlsText;
 
     public static bool IsModal => instance != null &&
         (instance.showingBag || instance.reading != null ||
-         instance.currentAchievement != null || instance.showingPauseMenu);
+         instance.currentAchievement != null || instance.showingPauseMenu ||
+         instance.showingSettings || instance.showingControls);
     private bool IsRepairing => movement != null && !movement.enabled && !IsModal;
 
     private void Awake()
@@ -104,7 +104,6 @@ public class InventoryUI : MonoBehaviour
         instance.reading = note;
     }
 
-    // === МЕНЮ ПАУЗЫ ===
     private void OpenPauseMenu()
     {
         if (IsModal) return;
@@ -118,7 +117,34 @@ public class InventoryUI : MonoBehaviour
         if (!IsModal)
             ReleasePlayer();
     }
-    // ==================
+
+    private void OpenSettings()
+    {
+        if (IsModal) return;
+        PausePlayer();
+        showingSettings = true;
+        if (settingsUI == null)
+            settingsUI = new SettingsUI();
+    }
+
+    private void CloseSettings()
+    {
+        showingSettings = false;
+        showingPauseMenu = true;
+    }
+
+    private void OpenControls()
+    {
+        if (IsModal) return;
+        PausePlayer();
+        showingControls = true;
+    }
+
+    private void CloseControls()
+    {
+        showingControls = false;
+        showingPauseMenu = true;
+    }
 
     private void Update()
     {
@@ -131,19 +157,33 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
+        if (showingSettings && Input.GetKeyDown(KeyCode.Escape))
+        {
+            CloseSettings();
+            return;
+        }
+
+        if (showingControls && Input.GetKeyDown(KeyCode.Escape))
+        {
+            CloseControls();
+            return;
+        }
+
         if (showingPauseMenu && Input.GetKeyDown(KeyCode.Escape))
         {
             ClosePauseMenu();
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape) && IsModal && currentAchievement == null && !showingPauseMenu)
+        if (Input.GetKeyDown(KeyCode.Escape) && IsModal && currentAchievement == null &&
+            !showingPauseMenu && !showingSettings && !showingControls)
         {
             GoBack();
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Tab) && reading == null && currentAchievement == null && !showingPauseMenu)
+        if (Input.GetKeyDown(KeyCode.Tab) && reading == null && currentAchievement == null &&
+            !showingPauseMenu && !showingSettings && !showingControls)
         {
             if (showingBag)
                 GoBack();
@@ -155,7 +195,6 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        // Ничего не открыто -> Esc открывает меню паузы
         if (Input.GetKeyDown(KeyCode.Escape) && !IsModal)
         {
             OpenPauseMenu();
@@ -202,6 +241,8 @@ public class InventoryUI : MonoBehaviour
         reading = null;
         showingBag = false;
         showingPauseMenu = false;
+        showingSettings = false;
+        showingControls = false;
         currentAchievement = null;
         ReleasePlayer();
         instance = null;
@@ -221,15 +262,13 @@ public class InventoryUI : MonoBehaviour
         float width = Screen.width / scale;
         float height = Screen.height / scale;
 
-        // === ИСПРАВЛЕНО: только полупрозрачный чёрный, без белой подложки ===
-        if (showingPauseMenu)
+        if (showingPauseMenu || showingSettings || showingControls)
         {
             Color prev = GUI.color;
             GUI.color = DimColor;
             GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
             GUI.color = prev;
         }
-        // =====================================================================
 
         if (currentAchievement != null)
             DrawAchievement(width, height);
@@ -237,12 +276,16 @@ public class InventoryUI : MonoBehaviour
             DrawNote(width, height);
         else if (showingBag)
             DrawBag(width, height);
+        else if (showingSettings)
+            settingsUI.DrawSettings(width, height, CloseSettings);
+        else if (showingControls)
+            DrawControls(width, height);
         else if (showingPauseMenu)
             DrawPauseMenu(width, height);
         else
             DrawBelt(width, height);
 
-        if (!showingPauseMenu)
+        if (!showingPauseMenu && !showingSettings && !showingControls)
         {
             float hintY = 20f;
 
@@ -276,37 +319,76 @@ public class InventoryUI : MonoBehaviour
         GUI.matrix = previous;
     }
 
-    // === ПАНЕЛЬ МЕНЮ ПАУЗЫ ===
     private void DrawPauseMenu(float width, float height)
     {
         float panelW = 380f;
-        float panelH = 340f;
+        float panelH = 390f;
         var panel = new Rect((width - panelW) / 2f, (height - panelH) / 2f, panelW, panelH);
 
-        // Блок со скошенными углами и жёлтой обводкой
-        DrawCutOutline(panel, PanelColor, AccentColor, PanelCut, Border);
+        Outline(panel, PanelColor, AccentColor);
 
-        // Заголовок "Меню" — по центру, крупный (без реакции на наведение)
         GUI.Label(new Rect(panel.x, panel.y + 18f, panel.width, 40f), "Меню", menuTitle);
-
-        // === УДАЛЕНО: разделительная линия под заголовком ===
 
         float buttonWidth = panel.width - 48f;
         float buttonHeight = 44f;
-        float buttonStartY = panel.y + 75f; // Подняли кнопки ближе к заголовку
+        float buttonStartY = panel.y + 75f;
         float buttonGap = 10f;
 
         if (MenuButton("Продолжить", new Rect(panel.x + 24f, buttonStartY, buttonWidth, buttonHeight)))
             ClosePauseMenu();
 
         if (MenuButton("Настройки", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap), buttonWidth, buttonHeight)))
-            Debug.Log("Настройки — заглушка");
+        {
+            showingPauseMenu = false;
+            OpenSettings();
+        }
 
-        if (MenuButton("Начать сначала", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap) * 2, buttonWidth, buttonHeight)))
+        if (MenuButton("Управление", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap) * 2, buttonWidth, buttonHeight)))
+        {
+            showingPauseMenu = false;
+            OpenControls();
+        }
+
+        if (MenuButton("Начать сначала", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap) * 3, buttonWidth, buttonHeight)))
             RestartGame();
 
-        if (MenuButton("Выйти в главное меню", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap) * 3, buttonWidth, buttonHeight)))
+        if (MenuButton("Выйти в главное меню", new Rect(panel.x + 24f, buttonStartY + (buttonHeight + buttonGap) * 4, buttonWidth, buttonHeight)))
             ExitToMainMenu();
+    }
+
+    private void DrawControls(float width, float height)
+    {
+        float panelW = 420f;
+        float panelH = 380f;
+        var panel = new Rect((width - panelW) / 2f, (height - panelH) / 2f, panelW, panelH);
+
+        Outline(panel, PanelColor, AccentColor);
+
+        GUI.Label(new Rect(panel.x, panel.y + 18f, panel.width, 40f), "Управление", menuTitle);
+
+        Color prev = GUI.color;
+        GUI.color = AccentColor;
+        GUI.DrawTexture(new Rect(panel.x + 40f, panel.y + 62f, panel.width - 80f, 2f), Texture2D.whiteTexture);
+        GUI.color = prev;
+
+        string controlsTextStr =
+            "W A S D — Движение\n" +
+            "Мышь — Осмотреться\n" +
+            "E — Взаимодействовать\n" +
+            "Tab — Инвентарь\n" +
+            "Shift — Присесть\n" +
+            "Пробел — Прыгнуть\n" +
+            "L — Фонарь\n" +
+            "J — Взять/убрать лом\n" +
+            "Esc — Меню паузы";
+
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 80f, panel.width - 60f, 220f), controlsTextStr, controlsText);
+
+        float buttonWidth = 120f;
+        float buttonHeight = 40f;
+        var backButton = new Rect(panel.x + (panel.width - buttonWidth) / 2f, panel.yMax - 55f, buttonWidth, buttonHeight);
+        if (MenuButton("Назад", backButton))
+            CloseControls();
     }
 
     private bool MenuButton(string label, Rect rect)
@@ -315,19 +397,15 @@ public class InventoryUI : MonoBehaviour
         Color bg = isHovered ? new Color32(62, 74, 73, 255) : SlotColor;
         Color edge = isHovered ? Color.white : AccentColor;
 
-        // Используем обычный Outline вместо DrawCutOutline
         Outline(rect, bg, edge);
-        
-        // Рисуем текст
         GUI.Label(rect, label, menuButton);
-        
-        // Обрабатываем клик вручную
+
         if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
         {
             Event.current.Use();
             return true;
         }
-        
+
         return false;
     }
 
@@ -341,31 +419,15 @@ public class InventoryUI : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
     }
-    // ======================
 
-    // === ФОРМА СО СКОШЕННЫМИ УГЛАМИ (замена скруглению без спрайтов) ===
-    private static void DrawCutPanel(Rect rect, Color color, float cut)
+    private static void Outline(Rect rect, Color background, Color edge)
     {
-        if (cut <= 0f) { Fill(rect, color); return; }
-        cut = Mathf.Min(cut, rect.width * 0.5f, rect.height * 0.5f);
-
-        // Центральная полоса (полная ширина)
-        Fill(new Rect(rect.x, rect.y + cut, rect.width, rect.height - cut * 2f), color);
-        // Верхняя полоса (суженная)
-        Fill(new Rect(rect.x + cut, rect.y, rect.width - cut * 2f, cut), color);
-        // Нижняя полоса (суженная)
-        Fill(new Rect(rect.x + cut, rect.yMax - cut, rect.width - cut * 2f, cut), color);
+        Fill(rect, background);
+        Fill(new Rect(rect.x, rect.y, rect.width, 1f), edge);
+        Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), edge);
+        Fill(new Rect(rect.x, rect.y + 1f, 1f, rect.height - 2f), edge);
+        Fill(new Rect(rect.xMax - 1f, rect.y + 1f, 1f, rect.height - 2f), edge);
     }
-
-    // Рамка = внешняя форма цветом обводки + внутренняя форма цветом фона
-    private static void DrawCutOutline(Rect rect, Color bg, Color edge, float cut, float thickness)
-    {
-        DrawCutPanel(rect, edge, cut);
-        var inner = new Rect(rect.x + thickness, rect.y + thickness,
-            rect.width - thickness * 2f, rect.height - thickness * 2f);
-        DrawCutPanel(inner, bg, Mathf.Max(0f, cut - thickness));
-    }
-    // ====================================================================
 
     private static GUIStyle MakeStyle(int size, FontStyle weight, Color color)
     {
@@ -509,15 +571,6 @@ public class InventoryUI : MonoBehaviour
             GUI.Label(rect, item.itemName, caption);
     }
 
-    private static void Outline(Rect rect, Color background, Color edge)
-    {
-        Fill(rect, background);
-        Fill(new Rect(rect.x, rect.y, rect.width, 1f), edge);
-        Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), edge);
-        Fill(new Rect(rect.x, rect.y + 1f, 1f, rect.height - 2f), edge);
-        Fill(new Rect(rect.xMax - 1f, rect.y + 1f, 1f, rect.height - 2f), edge);
-    }
-
     private static void Frame(Rect rect)
     {
         Fill(rect, PanelColor);
@@ -551,19 +604,24 @@ public class InventoryUI : MonoBehaviour
             hover = { textColor = new Color32(180, 157, 108, 255) }
         };
 
-        // Заголовок "Меню" — крупный, по центру
         menuTitle = new GUIStyle(title)
         {
             fontSize = 30,
             alignment = TextAnchor.MiddleCenter
         };
 
-        // Текст кнопок меню паузы
         menuButton = new GUIStyle(GUI.skin.label)
         {
             fontSize = 18,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = new Color32(237, 227, 202, 255) }
+        };
+
+        controlsText = new GUIStyle(body)
+        {
+            fontSize = 17,
+            wordWrap = true,
+            alignment = TextAnchor.MiddleLeft
         };
     }
 }
