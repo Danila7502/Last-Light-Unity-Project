@@ -9,6 +9,17 @@ public class InventoryUI : MonoBehaviour
     public AudioClip achievementSound;
     private AudioSource audioSource;
 
+    [Header("Звук клика в инвентаре")]
+    public AudioClip bagClickSound;      // Клик на "Читать" / "Закрыть" в инвентаре
+
+    [Header("Звук открытия/закрытия меню")]
+    public AudioClip menuToggleSound;    // Открытие/закрытие инвентаря и меню паузы
+
+    private AudioSource uiSfxSource;     // Отдельный источник для UI-звуков
+
+    [Header("Звук клика в меню")]
+    public AudioClip menuClickSound;
+    private AudioSource menuSfxSource;
     private static readonly Color PanelColor = new Color32(23, 31, 32, 248);
     private static readonly Color SlotColor = new Color32(48, 58, 57, 255);
     private static readonly Color AccentColor = new Color32(180, 157, 108, 255);
@@ -58,6 +69,15 @@ public class InventoryUI : MonoBehaviour
         if (audioSource == null)
             audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
+
+        menuSfxSource = gameObject.AddComponent<AudioSource>();
+        menuSfxSource.playOnAwake = false;
+        menuSfxSource.spatialBlend = 0f;
+
+        // Отдельный источник для UI-звуков (клики, открытие меню)
+        uiSfxSource = gameObject.AddComponent<AudioSource>();
+        uiSfxSource.playOnAwake = false;
+        uiSfxSource.spatialBlend = 0f;
 
         Inventory.OnAchievementUnlocked += ShowAchievement;
     }
@@ -109,10 +129,12 @@ public class InventoryUI : MonoBehaviour
         if (IsModal) return;
         PausePlayer();
         showingPauseMenu = true;
+        PlayToggleSound();
     }
 
     private void ClosePauseMenu()
     {
+        PlayToggleSound();
         showingPauseMenu = false;
         if (!IsModal)
             ReleasePlayer();
@@ -125,6 +147,7 @@ public class InventoryUI : MonoBehaviour
         showingSettings = true;
         if (settingsUI == null)
             settingsUI = new SettingsUI();
+        PlayToggleSound();
     }
 
     private void CloseSettings()
@@ -138,6 +161,7 @@ public class InventoryUI : MonoBehaviour
         if (IsModal) return;
         PausePlayer();
         showingControls = true;
+        PlayToggleSound();
     }
 
     private void CloseControls()
@@ -191,6 +215,7 @@ public class InventoryUI : MonoBehaviour
             {
                 PausePlayer();
                 showingBag = true;
+                PlayToggleSound();
             }
             return;
         }
@@ -214,12 +239,33 @@ public class InventoryUI : MonoBehaviour
         Cursor.visible = true;
     }
 
+    private void PlayToggleSound()
+    {
+        if (uiSfxSource != null && menuToggleSound != null)
+        {
+            uiSfxSource.PlayOneShot(menuToggleSound);
+        }
+    }
+
+    private void PlayBagClickSound()
+    {
+        if (uiSfxSource != null && bagClickSound != null)
+        {
+            uiSfxSource.PlayOneShot(bagClickSound);
+        }
+    }
+
     private void GoBack()
     {
+        bool wasOpen = reading != null || showingBag;
+        
         if (reading != null)
             reading = null;
         else
             showingBag = false;
+
+        if (wasOpen)
+            PlayToggleSound(); // ← ДОБАВИТЬ
 
         if (!IsModal)
             ReleasePlayer();
@@ -403,6 +449,11 @@ public class InventoryUI : MonoBehaviour
         if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
         {
             Event.current.Use();
+            // Проигрываем звук клика
+            if (menuSfxSource != null && menuClickSound != null)
+            {
+                menuSfxSource.PlayOneShot(menuClickSound);
+            }
             return true;
         }
 
@@ -495,6 +546,7 @@ public class InventoryUI : MonoBehaviour
 
         if (GUI.Button(new Rect(panel.xMax - 112f, panel.y + 20f, 92f, 27f), "Закрыть"))
         {
+            PlayBagClickSound();
             GoBack();
             return;
         }
@@ -524,7 +576,10 @@ public class InventoryUI : MonoBehaviour
             if (string.IsNullOrWhiteSpace(item.noteText))
                 GUI.Label(new Rect(64f, y + 24f, content.width - 70f, 28f), item.description, hint);
             else if (GUI.Button(new Rect(content.width - 86f, y + 13f, 76f, 27f), "Читать"))
+            {
+                PlayBagClickSound();
                 selectedNote = item;
+            }    
         }
 
         GUI.EndScrollView();
@@ -554,7 +609,10 @@ public class InventoryUI : MonoBehaviour
         GUI.EndScrollView();
 
         if (GUI.Button(new Rect(panel.xMax - 128f, panel.yMax - 48f, 104f, 28f), "Закрыть"))
+        {
+            PlayBagClickSound();
             GoBack();
+        }
     }
 
     private void DrawIcon(Rect rect, Item item, bool background = true)

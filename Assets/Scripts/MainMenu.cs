@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
- 
+
 public sealed class MainMenu : MonoBehaviour
 {
     [SerializeField] private Font menuFont;
@@ -11,10 +11,9 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private VideoClip arrivalClip;
     [SerializeField] private AudioClip arrivalAmbience;
 
-    // === АУДИО ===
     [Header("Аудио")]
-    [SerializeField] private AudioClip menuMusic;        // Фоновая музыка меню
-    [SerializeField] private AudioClip clickSound;       // Звук нажатия на кнопку
+    [SerializeField] private AudioClip menuMusic;
+    [SerializeField] private AudioClip clickSound;
     [Range(0f, 1f)] [SerializeField] private float menuMusicVolume = 0.3f;
     [Range(0f, 1f)] [SerializeField] private float clickVolume = 0.7f;
     [SerializeField] private float musicFadeDuration = 1.5f;
@@ -29,16 +28,20 @@ public sealed class MainMenu : MonoBehaviour
     private GUIStyle subtitle;
     private GUIStyle body;
     private GUIStyle button;
-    private GUIStyle buttonHover;    // Стиль для наведённой кнопки (жирный)
+    private GUIStyle buttonHover;
+    private GUIStyle panelTitle;
+    private GUIStyle panelButton;
     private bool focusFirst = true;
     private ArrivalOpening arrival;
     private const float ColumnWidth = 385f;
-    
+
     private static readonly Color TextColor = new Color(0.91f, 0.93f, 0.89f);
     private static readonly Color Muted = new Color(0.67f, 0.75f, 0.75f);
     private static readonly Color MistGreen = new Color(0.68f, 0.81f, 0.77f);
+    private static readonly Color PanelColor = new Color32(23, 31, 32, 248);
+    private static readonly Color SlotColor = new Color32(48, 58, 57, 255);
+    private static readonly Color AccentColor = new Color32(180, 157, 108, 255);
 
-    // === АУДИО-КОМПОНЕНТЫ ===
     private AudioSource musicSource;
     private AudioSource sfxSource;
 
@@ -52,7 +55,7 @@ public sealed class MainMenu : MonoBehaviour
 
         if (mistShader != null)
             CreateSeaMist();
-            
+
         scrim = new Texture2D(64, 1, TextureFormat.RGBA32, false);
         scrim.wrapMode = TextureWrapMode.Clamp;
         for (int i = 0; i < scrim.width; i++)
@@ -65,7 +68,6 @@ public sealed class MainMenu : MonoBehaviour
 
     private void SetupAudio()
     {
-        // Фоновая музыка (зацикленная)
         musicSource = gameObject.AddComponent<AudioSource>();
         musicSource.playOnAwake = false;
         musicSource.loop = true;
@@ -77,7 +79,6 @@ public sealed class MainMenu : MonoBehaviour
             musicSource.Play();
         }
 
-        // Источник для звуков интерфейса (только клик)
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.playOnAwake = false;
         sfxSource.spatialBlend = 0f;
@@ -136,8 +137,10 @@ public sealed class MainMenu : MonoBehaviour
         float left = width * 0.14f;
         GUI.DrawTexture(new Rect(0f, 0f, Mathf.Max(width * 0.69f, left + ColumnWidth + 105f), height), scrim);
 
-        GUI.Label(new Rect(left, height * 0.14f, ColumnWidth + 500f, 90f), "The Last Light", title);
-        Fill(new Rect(left, height * 0.14f + 96f, 58f, 2f), MistGreen);
+        // УВЕЛИЧЕННЫЙ заголовок (fontSize = 85 вместо 67)
+        GUI.Label(new Rect(left, height * 0.12f, ColumnWidth + 500f, 110f), "The Last Light", title);
+
+        // УДАЛЕНО: Fill(new Rect(left, height * 0.14f + 96f, 58f, 2f), MistGreen);
 
         GUILayout.BeginArea(new Rect(left, height * 0.14f + 130f, ColumnWidth, height * 0.76f));
         if (loading != null)
@@ -169,10 +172,7 @@ public sealed class MainMenu : MonoBehaviour
                 DrawSettings();
                 break;
             case Page.Controls:
-                GUILayout.Label("Управление", subtitle);
-                GUILayout.Label("W A S D   Движение\nМышь   Осмотреться\nE   Взаимодействовать\nTab   Инвентарь\nShift   Присесть\nПробел   Прыгнуть\nL   Фонарь", body);
-                GUILayout.Space(12f);
-                if (MenuButton("Назад")) SetPage(Page.Home);
+                DrawControls();
                 break;
             case Page.Quit:
                 GUILayout.Label("Выйти из игры?", subtitle);
@@ -188,61 +188,146 @@ public sealed class MainMenu : MonoBehaviour
         }
     }
 
+    // === НОВОЕ: Настройки в стиле меню паузы ===
     private void DrawSettings()
     {
-        GUILayout.Label("Настройки", subtitle);
-        float volume = Slider("Общая громкость", GameSettings.Volume, 0f, 1f);
+        // Заголовок панели
+        GUILayout.Label("Настройки", panelTitle);
+
+        // Разделительная линия
+        GUILayout.Space(5f);
+
+        // Громкость
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Громкость", body, GUILayout.Width(180f));
+        float volume = GUILayout.HorizontalSlider(GameSettings.Volume, 0f, 1f, GUILayout.Width(150f));
+        GUILayout.Label(Mathf.RoundToInt(volume * 100f) + "%", body, GUILayout.Width(50f));
+        GUILayout.EndHorizontal();
         if (!Mathf.Approximately(volume, GameSettings.Volume))
             GameSettings.SetVolume(volume);
 
-        float sensitivity = Slider("Чувствительность мыши", GameSettings.Sensitivity, 0.4f, 2.5f);
+        GUILayout.Space(10f);
+
+        // Чувствительность
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Чувствительность", body, GUILayout.Width(180f));
+        float sensitivity = GUILayout.HorizontalSlider(GameSettings.Sensitivity, 0.4f, 2.5f, GUILayout.Width(150f));
+        GUILayout.Label(sensitivity.ToString("F1"), body, GUILayout.Width(50f));
+        GUILayout.EndHorizontal();
         if (!Mathf.Approximately(sensitivity, GameSettings.Sensitivity))
             GameSettings.SetSensitivity(sensitivity);
 
-        GUILayout.Space(14f);
-        if (MenuButton(GameSettings.FullScreen ? "Экран   /   Полноэкранный" : "Экран   /   Оконный"))
-            GameSettings.SetFullScreen(!GameSettings.FullScreen);
+        GUILayout.Space(10f);
+
+        // Инверсия мыши
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Инверсия мыши", body, GUILayout.Width(180f));
+        bool invertMouse = GUILayout.Toggle(GameSettings.InvertMouse, " Вкл", GUILayout.Width(80f));
+        GUILayout.EndHorizontal();
+        if (invertMouse != GameSettings.InvertMouse)
+            GameSettings.SetInvertMouse(invertMouse);
+
+        GUILayout.Space(10f);
+
+        // FOV
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Поле зрения (FOV)", body, GUILayout.Width(180f));
+        float fov = GUILayout.HorizontalSlider(GameSettings.FieldOfView, 60f, 110f, GUILayout.Width(150f));
+        GUILayout.Label(Mathf.RoundToInt(fov).ToString(), body, GUILayout.Width(50f));
+        GUILayout.EndHorizontal();
+        if (!Mathf.Approximately(fov, GameSettings.FieldOfView))
+        {
+            // Только сохраняем, не применяем к камере меню
+            PlayerPrefs.SetFloat("settings.fov", fov);
+}
+
+        GUILayout.Space(10f);
+
+        // Яркость
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Яркость", body, GUILayout.Width(180f));
+        float brightness = GUILayout.HorizontalSlider(GameSettings.Brightness, 0.5f, 1.5f, GUILayout.Width(150f));
+        GUILayout.Label(brightness.ToString("F1"), body, GUILayout.Width(50f));
+        GUILayout.EndHorizontal();
+        if (!Mathf.Approximately(brightness, GameSettings.Brightness))
+            GameSettings.SetBrightness(brightness);
+
+        GUILayout.Space(10f);
+
+        // Полноэкранный режим
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Полный экран", body, GUILayout.Width(180f));
+        bool fullScreen = GUILayout.Toggle(GameSettings.FullScreen, " Вкл", GUILayout.Width(80f));
+        GUILayout.EndHorizontal();
+        if (fullScreen != GameSettings.FullScreen)
+            GameSettings.SetFullScreen(fullScreen);
+
+        GUILayout.Space(10f);
+
+        // Качество графики
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Качество графики", body, GUILayout.Width(180f));
         string[] levels = QualitySettings.names;
-        if (levels.Length > 0 && MenuButton("Графика   /   " + levels[GameSettings.Quality]))
-            GameSettings.SetQuality((GameSettings.Quality + 1) % levels.Length);
+        if (levels.Length > 0)
+        {
+            string currentQuality = levels[GameSettings.Quality];
+            if (GUILayout.Button(currentQuality, panelButton, GUILayout.Width(150f)))
+            {
+                GameSettings.SetQuality((GameSettings.Quality + 1) % levels.Length);
+            }
+        }
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(20f);
+
         if (MenuButton("Назад")) SetPage(Page.Home);
     }
 
-    private float Slider(string label, float value, float min, float max)
+    // === НОВОЕ: Управление с полным списком ===
+    private void DrawControls()
     {
-        GUILayout.Label($"{label}    {Mathf.RoundToInt(value * 100f)}%", body);
-        return GUILayout.HorizontalSlider(value, min, max, GUILayout.Height(15f));
+        GUILayout.Label("Управление", panelTitle);
+        GUILayout.Space(10f);
+
+        GUILayout.Label("W A S D — Движение", body);
+        GUILayout.Label("Мышь — Осмотреться", body);
+        GUILayout.Label("E — Взаимодействовать", body);
+        GUILayout.Label("Tab — Инвентарь", body);
+        GUILayout.Label("Shift — Присесть", body);
+        GUILayout.Label("Пробел — Прыгнуть", body);
+        GUILayout.Label("L — Фонарь", body);
+        GUILayout.Label("J — Взять/убрать лом", body);
+        GUILayout.Label("Esc — Меню паузы", body);
+
+        GUILayout.Space(20f);
+
+        if (MenuButton("Назад")) SetPage(Page.Home);
     }
 
     private bool MenuButton(string label)
     {
-        // Получаем прямоугольник кнопки на основе базового стиля (для стабильности макета)
         Rect row = GUILayoutUtility.GetRect(GUIContent.none, button, GUILayout.Height(48f), GUILayout.ExpandWidth(true));
-        
-        // Проверяем наведение и фокус
+
         bool isHovered = row.Contains(Event.current.mousePosition);
         bool isFocused = GUI.GetNameOfFocusedControl() == label;
         bool highlighted = isHovered || isFocused;
 
-        // Используем жирный стиль только если кнопка подсвечена
         GUIStyle currentStyle = highlighted ? buttonHover : button;
 
         GUI.SetNextControlName(label);
         bool clicked = GUI.Button(row, label, currentStyle);
 
-        // Звук клика
         if (clicked)
         {
             PlayClickSound();
         }
 
-        // Рисуем декоративные линии (как в оригинале)
         if (Event.current.type == EventType.Repaint)
         {
             Fill(new Rect(row.x, row.y + 8f, highlighted ? 3f : 1f, row.height - 16f), highlighted ? MistGreen : Muted);
             Fill(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(0.68f, 0.81f, 0.77f, 0.22f));
         }
-        
+
         return clicked;
     }
 
@@ -319,9 +404,10 @@ public sealed class MainMenu : MonoBehaviour
 
     private void CreateStyles()
     {
+        // УВЕЛИЧЕННЫЙ заголовок: fontSize = 85 вместо 67
         title = new GUIStyle(GUI.skin.label)
         {
-            font = menuFont, fontSize = 67, fontStyle = FontStyle.Bold, normal = { textColor = TextColor }
+            font = menuFont, fontSize = 85, fontStyle = FontStyle.Bold, normal = { textColor = TextColor }
         };
         subtitle = new GUIStyle(GUI.skin.label)
         {
@@ -331,23 +417,33 @@ public sealed class MainMenu : MonoBehaviour
         {
             font = menuFont, fontSize = 17, normal = { textColor = Muted }, padding = new RectOffset(1, 1, 5, 5)
         };
-        
-        // Базовый стиль кнопки
+
+        // НОВЫЕ стили для панелей настроек и управления
+        panelTitle = new GUIStyle(GUI.skin.label)
+        {
+            font = menuFont, fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = TextColor }
+        };
+        panelButton = new GUIStyle(GUI.skin.button)
+        {
+            font = menuFont, fontSize = 16, alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = TextColor, background = MakeTex(2, 2, new Color32(48, 58, 57, 255)) },
+            hover = { textColor = MistGreen }
+        };
+
         button = new GUIStyle
         {
-            font = menuFont, 
-            fontSize = 21, 
-            fontStyle = FontStyle.Normal, 
-            alignment = TextAnchor.MiddleLeft, 
+            font = menuFont,
+            fontSize = 21,
+            fontStyle = FontStyle.Normal,
+            alignment = TextAnchor.MiddleLeft,
             padding = new RectOffset(18, 8, 0, 0),
-            normal = { textColor = TextColor }, 
+            normal = { textColor = TextColor },
             hover = { textColor = MistGreen },
-            active = { textColor = Color.white }, 
+            active = { textColor = Color.white },
             focused = { textColor = MistGreen }
         };
-        
-        // Стиль при наведении: НАСЛЕДУЕТ все размеры от button, чтобы не было скачков макета!
-        // Меняем только жирность и базовый цвет текста
+
         buttonHover = new GUIStyle(button)
         {
             fontStyle = FontStyle.Bold,
@@ -355,6 +451,16 @@ public sealed class MainMenu : MonoBehaviour
             hover = { textColor = MistGreen },
             focused = { textColor = MistGreen }
         };
+    }
+
+    private static Texture2D MakeTex(int width, int height, Color col)
+    {
+        Color[] pix = new Color[width * height];
+        for (int i = 0; i < pix.Length; i++) pix[i] = col;
+        Texture2D result = new Texture2D(width, height);
+        result.SetPixels(pix);
+        result.Apply();
+        return result;
     }
 
     private static void Fill(Rect area, Color color)

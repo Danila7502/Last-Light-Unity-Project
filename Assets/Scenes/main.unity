@@ -11114,6 +11114,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   inventoryText: {fileID: 1880353656}
   achievementSound: {fileID: 8300000, guid: 1b3353e6bb5e9ce4483b42560fc91b38, type: 3}
+  bagClickSound: {fileID: 8300000, guid: 8930b3fb9a76d674794d7370e7b2701e, type: 3}
+  menuToggleSound: {fileID: 8300000, guid: 50dfb3666ac7c064cab7fa6bfbcd3cf6, type: 3}
+  menuClickSound: {fileID: 8300000, guid: 8930b3fb9a76d674794d7370e7b2701e, type: 3}
 --- !u!1001 &323817142
 PrefabInstance:
   m_ObjectHideFlags: 0
