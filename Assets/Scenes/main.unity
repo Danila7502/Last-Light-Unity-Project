@@ -33528,7 +33528,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delay: 2
   thoughtId: arrival_dark
-  oncePerSession: 1
 --- !u!1001 &958059354
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -56704,6 +56703,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 918c76dfa80b71b47898aa675cfd3fa1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1553317301}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 918c76dfa80b71b47898aa675cfd3fa1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1553317306}
   m_SourcePrefab: {fileID: 100100000, guid: 918c76dfa80b71b47898aa675cfd3fa1, type: 3}
 --- !u!1 &1553317300 stripped
 GameObject:
@@ -56826,6 +56828,27 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &1553317306
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1553317300}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9999999, y: 2.000714, z: 0.26133823}
+  m_Center: {x: 0, y: -0.00035703182, z: -0.53474355}
 --- !u!1001 &1554461839
 PrefabInstance:
   m_ObjectHideFlags: 0
