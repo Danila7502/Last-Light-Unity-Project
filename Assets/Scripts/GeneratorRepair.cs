@@ -304,12 +304,21 @@ public class GeneratorRepair : MonoBehaviour
     private void SetPower(bool enabled)
     {
         HasPower = enabled;
-        if (poweredLights == null)
-            return;
-        foreach (Light lamp in poweredLights)
+        
+        Debug.Log($"[ГЕНЕРАТОР] SetPower вызван: {enabled}");
+
+        // Находим все лампы в сцене и включаем/выключаем их
+        LampController[] allLamps = FindObjectsByType<LampController>(FindObjectsSortMode.None);
+        
+        Debug.Log($"[ГЕНЕРАТОР] Найдено LampController в сцене: {allLamps.Length}");
+        
+        foreach (LampController lamp in allLamps)
         {
             if (lamp != null)
-                lamp.enabled = enabled;
+            {
+                Debug.Log($"[ГЕНЕРАТОР] Вызываем SetPower на: {lamp.gameObject.name}");
+                lamp.SetPower(enabled);
+            }
         }
     }
 
