@@ -407,7 +407,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   logos:
-  - {fileID: 21300000, guid: 04a64fc6787094642b23dd43aaf2e5c3, type: 3}
+  - {fileID: 21300000, guid: 6b652eb941b70074695de56e62b5cbe3, type: 3}
   - {fileID: 21300000, guid: a6ea7fa2ff31547479e4d527c385ae73, type: 3}
   logoSize: 0.175
   startScale: 0.768

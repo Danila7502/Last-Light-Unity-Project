@@ -13516,11 +13516,11 @@ MonoBehaviour:
   beamShader: {fileID: 4800000, guid: 18117b12337edd44594dec14e99a9932, type: 3}
   lampHead: {fileID: 363182520}
   degreesPerSecond: 22
-  reach: 120
+  reach: 90
   lightColor: {r: 0.97735846, g: 0.8690553, b: 0.48499104, a: 1}
   visibility: 0.22
-  innerSpotAngle: 30
-  outerSpotAngle: 60
+  innerSpotAngle: 9
+  outerSpotAngle: 19
 --- !u!4 &393541063
 Transform:
   m_ObjectHideFlags: 0
@@ -33189,6 +33189,7 @@ GameObject:
   - component: {fileID: 957690357}
   - component: {fileID: 957690356}
   - component: {fileID: 957690358}
+  - component: {fileID: 957690359}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -33513,6 +33514,21 @@ MonoBehaviour:
   strainRotation: {x: -20, y: 0, z: 10}
   strainSpeed: 8
   returnSpeed: 12
+--- !u!114 &957690359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957690347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f19f0c9242ab1ea41b9eed8ac1967d3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  delay: 2
+  thoughtId: arrival_dark
+  oncePerSession: 1
 --- !u!1001 &958059354
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75614,6 +75630,57 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ce37a6a7297c00241bbeb1aa83f8d3bb, type: 3}
+--- !u!1 &2128578610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2128578612}
+  - component: {fileID: 2128578611}
+  m_Layer: 0
+  m_Name: ThoughtsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2128578611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2128578610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5f9e1127f22c442936079b4549eea9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  typeSound: {fileID: 8300000, guid: 811078b83617692429c0579f7ea31d74, type: 3}
+  typeSoundVolume: 0.3
+  pitchVariation: 1.05
+  thoughtFont: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  fontSize: 15
+  textColor: {r: 0.91, g: 0.93, b: 0.89, a: 1}
+  maxWidth: 600
+--- !u!4 &2128578612
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2128578610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.177542, y: -18.166212, z: -32.17365}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2131617329
 GameObject:
   m_ObjectHideFlags: 0
@@ -77012,3 +77079,4 @@ SceneRoots:
   - {fileID: 68120611}
   - {fileID: 1425875988}
   - {fileID: 393541063}
+  - {fileID: 2128578612}

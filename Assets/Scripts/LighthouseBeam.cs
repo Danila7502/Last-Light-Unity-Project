@@ -13,8 +13,8 @@ public sealed class LighthouseBeam : MonoBehaviour
     [SerializeField] private float visibility = 0.22f;
 
     [Header("Углы луча (SpotLight)")]
-    [SerializeField] private float innerSpotAngle = 45f;   // Внутренний угол (ядро)
-    [SerializeField] private float outerSpotAngle = 90f;   // Внешний угол (полная ширина)
+    [SerializeField] private float innerSpotAngle = 9f;   // Внутренний угол (ядро)
+    [SerializeField] private float outerSpotAngle = 19f;   // Внешний угол (полная ширина)
 
     private Transform rotor;
     private GameObject beam;

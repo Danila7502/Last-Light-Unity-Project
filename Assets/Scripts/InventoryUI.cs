@@ -258,6 +258,7 @@ public class InventoryUI : MonoBehaviour
     private void GoBack()
     {
         bool wasOpen = reading != null || showingBag;
+        bool wasReadingNote = reading != null;
         
         if (reading != null)
             reading = null;
@@ -265,7 +266,14 @@ public class InventoryUI : MonoBehaviour
             showingBag = false;
 
         if (wasOpen)
-            PlayToggleSound(); // ← ДОБАВИТЬ
+            PlayToggleSound();
+
+        // === НОВОЕ: Триггер мысли после прочтения первой записки ===
+        if (wasReadingNote && !PlayerPrefs.HasKey("first_note_thought_shown"))
+        {
+            ThoughtsManager.TriggerThought("first_note_david");
+        }
+        // ==========================================================
 
         if (!IsModal)
             ReleasePlayer();
@@ -462,6 +470,7 @@ public class InventoryUI : MonoBehaviour
 
     private void RestartGame()
     {
+        ThoughtsManager.ResetAllThoughts();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -523,7 +532,7 @@ public class InventoryUI : MonoBehaviour
         const float size = 40f;
         const float gap = 3f;
         const float panelWidth = slots * size + (slots - 1) * gap + 8f;
-        var panel = new Rect((width - panelWidth) * 0.5f, height * 0.875f - 48f, panelWidth, 48f);
+        var panel = new Rect((width - panelWidth) * 0.5f, height * 0.92f - 48f, panelWidth, 48f);
 
         Outline(panel, BeltFill, BeltEdge);
 
