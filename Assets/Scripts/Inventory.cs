@@ -31,6 +31,17 @@ public class Inventory : MonoBehaviour
         Debug.Log($"[ИНВЕНТАРЬ] Подобран предмет. item.itemName = '{item.itemName}' (длина: {item.itemName?.Length ?? 0} символов)");
         Debug.Log($"[ИНВЕНТАРЬ] Всего предметов в инвентаре: {items.Count}");
 
+        if (item.itemName == "Фонарик")
+        {
+            // ВАЖНО: Убедись, что itemName записки в Инспекторе написан ТОЧНО так же!
+            // Если записка называется "Записка 1" или "Первая записка" — поправь строку ниже.
+            bool hasFirstNote = HasItem("Записка у пристани"); 
+            
+            string thoughtId = hasFirstNote ? "flashlight_with_note" : "flashlight_without_note";
+            
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+
         CheckForEasterEggs(item.itemName);
     }
 

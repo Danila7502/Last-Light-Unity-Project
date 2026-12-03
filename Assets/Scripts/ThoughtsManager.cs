@@ -108,6 +108,26 @@ public class ThoughtsManager : MonoBehaviour
             fadeOutTime = 1.2f
         });
 
+        allThoughts.Add(new Thought
+        {
+            id = "flashlight_with_note",
+            text = "Фонарик. Наверное о нем писал Дэвид...",
+            typeSpeed = 0.06f,
+            displayTime = 4f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
+        });
+
+        allThoughts.Add(new Thought
+        {
+            id = "flashlight_without_note",
+            text = "Фонарик. Может пригодиться.",
+            typeSpeed = 0.06f,
+            displayTime = 3f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
+        });
+
         // Сюда можно добавлять новые мысли:
         /*
         allThoughts.Add(new Thought

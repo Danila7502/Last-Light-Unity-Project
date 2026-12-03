@@ -2,6 +2,18 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 
+[System.Serializable]
+public class InventorySlot
+{
+    public Item item;
+    public int count;
+    
+    public InventorySlot(Item item, int count)
+    {
+        this.item = item;
+        this.count = count;
+    }
+}
 public class InventoryUI : MonoBehaviour
 {
     public TextMeshProUGUI inventoryText;
@@ -32,6 +44,7 @@ public class InventoryUI : MonoBehaviour
     private PlayerMovement movement;
     private PlayerMovement pausedMovement;
     private Item reading;
+    private bool isReadingFromInventory = false;
     private bool showingBag;
     private bool showingPauseMenu;
     private bool showingSettings;
@@ -117,9 +130,15 @@ public class InventoryUI : MonoBehaviour
 
     public static void Read(Item note)
     {
+        Read(note, false); // По умолчанию — первое прочтение (при подборе)
+    }
+
+    public static void Read(Item note, bool fromInventory)
+    {
         if (instance == null || note == null || string.IsNullOrWhiteSpace(note.noteText))
             return;
 
+        instance.isReadingFromInventory = fromInventory;
         instance.PausePlayer();
         instance.reading = note;
     }
@@ -258,8 +277,11 @@ public class InventoryUI : MonoBehaviour
     private void GoBack()
     {
         bool wasOpen = reading != null || showingBag;
-        bool wasReadingNote = reading != null;
         
+        // 1. ЗАПОМИНАЕМ, ЧТО ЭТО БЫЛА ПЕРВАЯ ЗАПИСКА (до того как обнулим reading!)
+        // ВАЖНО: "Первая записка" должно ТОЧНО совпадать с полем Item Name в Инспекторе
+        bool isFirstNote = reading != null && reading.itemName == "Записка у пристани" && !isReadingFromInventory;
+
         if (reading != null)
             reading = null;
         else
@@ -268,12 +290,11 @@ public class InventoryUI : MonoBehaviour
         if (wasOpen)
             PlayToggleSound();
 
-        // === НОВОЕ: Триггер мысли после прочтения первой записки ===
-        if (wasReadingNote && !PlayerPrefs.HasKey("first_note_thought_shown"))
+        // 2. ЗАПУСКАЕМ МЫСЛЬ
+        if (isFirstNote)
         {
             ThoughtsManager.TriggerThought("first_note_david");
         }
-        // ==========================================================
 
         if (!IsModal)
             ReleasePlayer();
@@ -527,7 +548,7 @@ public class InventoryUI : MonoBehaviour
 
     private void DrawBelt(float width, float height)
     {
-        var items = Inventory.Instance.items;
+        var uniqueItems = GetUniqueItems();
         const int slots = 10;
         const float size = 40f;
         const float gap = 3f;
@@ -540,8 +561,18 @@ public class InventoryUI : MonoBehaviour
         {
             var slot = new Rect(panel.x + 4f + i * (size + gap), panel.y + 4f, size, size);
             Outline(slot, EmptySlot, BeltEdge);
-            if (i < items.Count)
-                DrawIcon(slot, items[i], false);
+            
+            if (i < uniqueItems.Count)
+            {
+                DrawIcon(slot, uniqueItems[i].item, false);
+                
+                // Если количество > 1, показываем xN в правом нижнем углу ячейки
+                if (uniqueItems[i].count > 1)
+                {
+                    GUI.Label(new Rect(slot.xMax - 18f, slot.yMax - 14f, 18f, 14f), 
+                        "x" + uniqueItems[i].count, caption);
+                }
+            }
         }
         GUI.Label(new Rect(panel.xMax + 7f, panel.y + 14f, 36f, 20f), "Tab", hint);
     }
@@ -560,41 +591,49 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        var items = Inventory.Instance.items;
-        if (items.Count == 0)
+        var uniqueItems = GetUniqueItems();
+        if (uniqueItems.Count == 0)
         {
             GUI.Label(new Rect(panel.x + 24f, panel.y + 76f, 300f, 36f), "Пока пусто", hint);
             return;
         }
 
         var list = new Rect(panel.x + 18f, panel.y + 63f, panel.width - 36f, panel.height - 79f);
-        var content = new Rect(0f, 0f, list.width - 18f, items.Count * 58f);
+        var content = new Rect(0f, 0f, list.width - 18f, uniqueItems.Count * 58f);
 
         scroll = GUI.BeginScrollView(list, scroll, content);
 
         Item selectedNote = null;
-        for (int i = 0; i < items.Count; i++)
+        for (int i = 0; i < uniqueItems.Count; i++)
         {
-            Item item = items[i];
-            if (item == null) continue;
+            InventorySlot slot = uniqueItems[i];
+            if (slot.item == null) continue;
 
             float y = i * 58f;
-            DrawIcon(new Rect(0f, y, 51f, 51f), item);
-            GUI.Label(new Rect(64f, y, 275f, 25f), item.itemName, body);
+            DrawIcon(new Rect(0f, y, 51f, 51f), slot.item);
+            
+            // Имя предмета + количество если > 1
+            string displayName = slot.item.itemName;
+            if (slot.count > 1)
+                displayName += $"  x{slot.count}";
+            
+            GUI.Label(new Rect(64f, y, 275f, 25f), displayName, body);
 
-            if (string.IsNullOrWhiteSpace(item.noteText))
-                GUI.Label(new Rect(64f, y + 24f, content.width - 70f, 28f), item.description, hint);
+            if (string.IsNullOrWhiteSpace(slot.item.noteText))
+            {
+                GUI.Label(new Rect(64f, y + 24f, content.width - 70f, 28f), slot.item.description, hint);
+            }
             else if (GUI.Button(new Rect(content.width - 86f, y + 13f, 76f, 27f), "Читать"))
             {
                 PlayBagClickSound();
-                selectedNote = item;
-            }    
+                selectedNote = slot.item;
+            }
         }
 
         GUI.EndScrollView();
 
         if (selectedNote != null)
-            Read(selectedNote);
+            Read(selectedNote, true);
     }
 
     private void DrawNote(float width, float height)
@@ -650,6 +689,42 @@ public class InventoryUI : MonoBehaviour
         GUI.color = color;
         GUI.DrawTexture(rect, Texture2D.whiteTexture);
         GUI.color = previous;
+    }
+
+    /// <summary>
+    /// Возвращает список уникальных предметов с их количеством.
+    /// Стакаемые предметы группируются, неstackable — показываются по одному.
+    /// </summary>
+    private List<InventorySlot> GetUniqueItems()
+    {
+        var result = new List<InventorySlot>();
+        var items = Inventory.Instance.items;
+        
+        foreach (Item item in items)
+        {
+            if (item == null) continue;
+            
+            if (item.isStackable)
+            {
+                // Проверяем, есть ли уже этот предмет в списке
+                InventorySlot existing = result.Find(s => s.item.itemName == item.itemName);
+                if (existing != null)
+                {
+                    existing.count++;
+                }
+                else
+                {
+                    result.Add(new InventorySlot(item, 1));
+                }
+            }
+            else
+            {
+                // Неstackable предметы добавляются как есть (каждый отдельно)
+                result.Add(new InventorySlot(item, 1));
+            }
+        }
+        
+        return result;
     }
 
     private void CreateStyles()
