@@ -53,23 +53,7 @@ public class InteractionPrompt : MonoBehaviour
             GeneratorWires wires = hit.collider.GetComponentInParent<GeneratorWires>();
             if (wires != null)
             {
-                if (wires.IsComplete)
-                {
-                    promptText.text = "Провода подключены";
-                }
-                else if (!wires.HasWires && !wires.HasTape)
-                {
-                    promptText.text = "Нужны провода и изолента";
-                }
-                else if (!wires.HasTape)
-                {
-                    promptText.text = "Нужна изолента";
-                }
-                else
-                {
-                    promptText.text = "Нажмите E — чинить щиток";
-                }
-                
+                promptText.text = wires.GetPrompt();
                 promptText.enabled = !wires.IsOpen;
                 return;
             }

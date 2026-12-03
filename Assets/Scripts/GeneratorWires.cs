@@ -7,7 +7,8 @@ using UnityEngine.UI;
 public class GeneratorWires : MonoBehaviour
 {
     [Header("Предметы")]
-    [SerializeField] private Item requiredWires;
+    [SerializeField] private Item requiredWires;  
+    [SerializeField] private int requiredWiresCount = 3;  // НОВОЕ: сколько проводов нужно
     [SerializeField] private Item requiredTape;
     [SerializeField] private Image crosshair;
     [SerializeField] private BoxCollider housingCollider;
@@ -67,9 +68,27 @@ public class GeneratorWires : MonoBehaviour
 
     public bool IsOpen => repairCamera != null;
     public bool IsComplete => connectedCount == WireColors.Length;
-    public bool HasWires => requiredWires != null && Inventory.Instance != null && Inventory.Instance.items.Contains(requiredWires);
-    public bool HasTape => requiredTape != null && Inventory.Instance != null && Inventory.Instance.items.Contains(requiredTape);
+    public int RequiredWiresCount => requiredWiresCount;
+    public Item RequiredWiresItem => requiredWires;
+
+    public bool HasWires => requiredWires != null && Inventory.Instance != null && 
+        Inventory.Instance.GetItemCount(requiredWires) >= requiredWiresCount;
+    public bool HasTape => requiredTape != null && Inventory.Instance != null && 
+        Inventory.Instance.items.Contains(requiredTape);
     public bool HasAllRequiredItems => HasWires && HasTape;
+
+    /// <summary>
+    /// Сколько проводов не хватает (0 если достаточно)
+    /// </summary>
+    public int MissingWiresCount
+    {
+        get
+        {
+            if (requiredWires == null || Inventory.Instance == null) return requiredWiresCount;
+            int have = Inventory.Instance.GetItemCount(requiredWires);
+            return Mathf.Max(0, requiredWiresCount - have);
+        }
+    }
 
     public bool TryGetPanelFrame(out Vector3 panelCenter, out Vector3 forward, out Vector3 right)
     {
@@ -173,6 +192,7 @@ public class GeneratorWires : MonoBehaviour
             interactionCollider.enabled = true;
     }
 
+
     private bool ReadTerminals()
     {
         var meshes = new List<Renderer>();
@@ -235,6 +255,14 @@ public class GeneratorWires : MonoBehaviour
         if (!HasAllRequiredItems)
         {
             PlaySound(denyOpenSound);
+            
+            // Показываем временную подсказку
+            int missingWires = MissingWiresCount;
+            if (missingWires > 0)
+                feedback = $"Нужно найти ещё {missingWires} {GetWiresWord(missingWires)}";
+            else if (!HasTape)
+                feedback = "Нужна изолента";
+            
             return false;
         }
 
@@ -362,8 +390,8 @@ public class GeneratorWires : MonoBehaviour
 
         if (Inventory.Instance != null)
         {
-            Inventory.Instance.items.Remove(requiredWires);
-            Inventory.Instance.items.Remove(requiredTape);
+            Inventory.Instance.RemoveItems(requiredWires, requiredWiresCount);
+            Inventory.Instance.RemoveItems(requiredTape, 1);
         }
             
         onWiresConnected.Invoke();
@@ -532,5 +560,32 @@ public class GeneratorWires : MonoBehaviour
         {
             audioSource.PlayOneShot(clip);
         }
+    }
+
+    /// <summary>
+    /// Возвращает подсказку для взаимодействия со щитком
+    /// </summary>
+    public string GetPrompt()
+    {
+        if (IsComplete) return "Провода подключены";
+        
+        int missingWires = MissingWiresCount;
+        if (missingWires > 0)
+            return $"Нужно найти ещё {missingWires} {GetWiresWord(missingWires)}";
+        
+        if (!HasTape)
+            return "Нужна изолента";
+        
+        return "Нажмите E — чинить щиток";
+    }
+
+    private string GetWiresWord(int count)
+    {
+        int lastTwo = count % 100;
+        int lastOne = count % 10;
+        if (lastTwo >= 11 && lastTwo <= 19) return "проводов";
+        if (lastOne == 1) return "провод";
+        if (lastOne >= 2 && lastOne <= 4) return "провода";
+        return "проводов";
     }
 }

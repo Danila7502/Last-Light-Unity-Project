@@ -207,6 +207,27 @@ public class GeneratorRepair : MonoBehaviour
         
         return "Нажмите E — установить деталь";
     }
+
+    /// <summary>
+    /// Склонение слова "провод" в зависимости от количества
+    /// </summary>
+    private string GetWiresWord(int count)
+    {
+        int lastTwo = count % 100;
+        int lastOne = count % 10;
+        
+        // 11-19 всегда "проводов"
+        if (lastTwo >= 11 && lastTwo <= 19) return "проводов";
+        
+        // 1 провод, 21 провод, 31 провод...
+        if (lastOne == 1) return "провод";
+        
+        // 2-4 провода, 22-24 провода...
+        if (lastOne >= 2 && lastOne <= 4) return "провода";
+        
+        // 0, 5-20, 25-30... проводов
+        return "проводов";
+    }
     // =====================================
 
     private string LeverPrompt()

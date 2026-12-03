@@ -85,4 +85,30 @@ public class Inventory : MonoBehaviour
     {
         return items.Exists(i => i.itemName == itemName);
     }
+
+    /// <summary>
+    /// Возвращает количество предметов с таким же именем (для стакаемых предметов)
+    /// </summary>
+    public int GetItemCount(Item item)
+    {
+        if (item == null) return 0;
+        return items.Count(i => i.itemName == item.itemName);
+    }
+
+    /// <summary>
+    /// Удаляет указанное количество предметов из инвентаря
+    /// </summary>
+    public void RemoveItems(Item item, int count)
+    {
+        if (item == null) return;
+        int removed = 0;
+        for (int i = items.Count - 1; i >= 0 && removed < count; i--)
+        {
+            if (items[i] != null && items[i].itemName == item.itemName)
+            {
+                items.RemoveAt(i);
+                removed++;
+            }
+        }
+    }
 }
