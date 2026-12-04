@@ -128,16 +128,115 @@ public class ThoughtsManager : MonoBehaviour
             fadeOutTime = 1f
         });
 
-        // Сюда можно добавлять новые мысли:
-        /*
+                // Мысли при подборе изоленты
         allThoughts.Add(new Thought
         {
-            id = "some_other_thought",
-            text = "Ещё одна мысль...",
-            typeSpeed = 0.05f,
-            displayTime = 3f
+            id = "tape_first",
+            text = "Изолента. Может пригодиться...",
+            typeSpeed = 0.06f,
+            displayTime = 3f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
         });
-        */
+
+        allThoughts.Add(new Thought
+        {
+            id = "tape_duplicate",
+            text = "Ещё одна изолента...",
+            typeSpeed = 0.06f,
+            displayTime = 2.5f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
+        });
+
+        // Мысли при подборе отвёртки
+        allThoughts.Add(new Thought
+        {
+            id = "screwdriver_first",
+            text = "Отвёртка. Без неё никуда...",
+            typeSpeed = 0.06f,
+            displayTime = 3f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
+        });
+
+        allThoughts.Add(new Thought
+        {
+            id = "screwdriver_duplicate",
+            text = "Ещё одна отвёртка. Зачем мне две?",
+            typeSpeed = 0.06f,
+            displayTime = 3f,
+            fadeInTime = 0.5f,
+            fadeOutTime = 1f
+        });
+
+
+                // === ЛОМ ===
+        allThoughts.Add(new Thought { id = "crowbar_known", text = "Видимо, тот самый лом...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "crowbar_unknown", text = "Хм. Лом. Что он делает под кроватью...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ЗАПИСКИ С ЦИФРАМИ (3 шт) ===
+        allThoughts.Add(new Thought { id = "number_note_1", text = "Цифра...", typeSpeed = 0.08f, displayTime = 2f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "number_note_2", text = "Еще одна цифра...", typeSpeed = 0.08f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ДЕТАЛЬ ГЕНЕРАТОРА ===
+        allThoughts.Add(new Thought { id = "part_known", text = "Видимо, это та самая деталь...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "part_unknown", text = "Какая-то деталь...", typeSpeed = 0.06f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ПРОВОДА (3 шт) ===
+        allThoughts.Add(new Thought { id = "wires_1", text = "Провода...", typeSpeed = 0.06f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "wires_2", text = "Еще одни провода...", typeSpeed = 0.06f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "wires_3", text = "Наконец-то. Последние провода...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === КЛЮЧИ ===
+        allThoughts.Add(new Thought { id = "key_house", text = "По-видимому, ключ от дома...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "key_garage_known", text = "Тот самый ключ от гаража...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "key_garage_unknown", text = "Хм. Ключ...", typeSpeed = 0.06f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "key_lighthouse_known", text = "Тот самый ключ от люка...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "key_lighthouse_unknown", text = "Хм. Какой-то ключ...", typeSpeed = 0.06f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ДЕТСКИЙ РИСУНОК ===
+        allThoughts.Add(new Thought { id = "child_drawing", text = "Этот рисунок - возможно, последнее, что от него осталось...", typeSpeed = 0.06f, displayTime = 4f, fadeInTime = 0.5f, fadeOutTime = 1.2f });
+
+        // === СЮЖЕТНЫЕ ЗАПИСКИ (Твои тексты) ===
+        allThoughts.Add(new Thought { id = "note_box", text = "Хм. Три цифры...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_dresser", text = "Нужно починить генератор...", typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_stove", text = "Никогда не слышал эту легенду.", typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_chair", text = "Просто используй свет. Что это значит...", typeSpeed = 0.07f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_hatch", text = "Подсказки...", typeSpeed = 0.08f, displayTime = 2f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_remote", text = "Свет требует жертвы?...", typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_bed", text = "Что может знать паук?...", typeSpeed = 0.08f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_fridge", text = "Этот рисунок он нарисовал в 5 лет...", typeSpeed = 0.07f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "note_flamingo", text = "Что за чертово место...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === НЕСЮЖЕТНЫЕ ЗАПИСКИ (Бред и схождение с ума, сгенерировано по твоему ТЗ) ===
+        allThoughts.Add(new Thought { 
+            id = "note_table", 
+            text = "Чайник всё ещё здесь. Если я его выброшу, остров перестанет быть домом. А я не могу сойти с ума... или уже?", 
+            typeSpeed = 0.06f, displayTime = 4.5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
+        });
+        allThoughts.Add(new Thought { 
+            id = "note_floor2", 
+            text = "Шум ветра заглушает только чтение. Ахав смотрел в бездну. У меня нет кита. У меня только тишина. И она кричит.", 
+            typeSpeed = 0.06f, displayTime = 4.5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
+        });
+        allThoughts.Add(new Thought { 
+            id = "note_garage", 
+            text = "Дождь консервирует грязь. Я считаю капли, чтобы не считать дни. Если остановлюсь считать... значит, я уже принял эту тьму.", 
+            typeSpeed = 0.06f, displayTime = 5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
+        });
+        allThoughts.Add(new Thought { 
+            id = "note_floor3", 
+            text = "Тишина здесь давит, как вода на глубине. Закладывает уши от давления смысла. Лестница заканчивается здесь. Я готов.", 
+            typeSpeed = 0.06f, displayTime = 4.5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
+        });
+        allThoughts.Add(new Thought { 
+            id = "note_pier", 
+            text = "Фонарь мигает не из-за контактов. Он моргает. Пытается разглядеть то, что плывет к нам из темноты. И иногда ему это удается.", 
+            typeSpeed = 0.06f, displayTime = 5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
+        });
+
+
     }
 
     // === ВЫЗВАТЬ МЫСЛЬ ПО ID ===

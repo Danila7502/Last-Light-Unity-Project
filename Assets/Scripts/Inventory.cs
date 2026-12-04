@@ -25,23 +25,88 @@ public class Inventory : MonoBehaviour
             return;
         }
         
-        items.Add(item);
-        
-        // ВАЖНО: Выводим ТОЧНОЕ значение itemName из объекта Item
-        Debug.Log($"[ИНВЕНТАРЬ] Подобран предмет. item.itemName = '{item.itemName}' (длина: {item.itemName?.Length ?? 0} символов)");
-        Debug.Log($"[ИНВЕНТАРЬ] Всего предметов в инвентаре: {items.Count}");
+        // Узнаем количество ДО добавления нового предмета
+        int currentCount = GetItemCount(item);
 
+        // === ЛОМ ===
+        if (item.itemName == "Лом")
+        {
+            string thoughtId = HasItem("Записка в печи") ? "crowbar_known" : "crowbar_unknown";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        // === ЗАПИСКИ С ЦИФРАМИ (их 3, имя одинаковое) ===
+        else if (item.itemName == "Записка с цифрой")
+        {
+            string thoughtId = (currentCount == 0) ? "number_note_1" : "number_note_2";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        // === ДЕТАЛЬ ОТ ГЕНЕРАТОРА ===
+        else if (item.itemName == "Деталь от генератора")
+        {
+            string thoughtId = HasItem("Записка на тумбе") ? "part_known" : "part_unknown";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        // === ПРОВОДА ДЛЯ ГЕНЕРАТОРА (их 3, имя одинаковое) ===
+        else if (item.itemName == "Провода для генератора")
+        {
+            if (currentCount == 0) ThoughtsManager.TriggerThought("wires_1");
+            else if (currentCount == 1) ThoughtsManager.TriggerThought("wires_2");
+            else if (currentCount == 2) ThoughtsManager.TriggerThought("wires_3");
+        }
+        // === КЛЮЧИ ===
+        else if (item.itemName == "Ключ от дома")
+        {
+            ThoughtsManager.TriggerThought("key_house");
+        }
+        else if (item.itemName == "Ключ от гаража")
+        {
+            string thoughtId = HasItem("Записка на кресле") ? "key_garage_known" : "key_garage_unknown";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        else if (item.itemName == "Ключ от маяка")
+        {
+            string thoughtId = HasItem("Записка у люка в маяк") ? "key_lighthouse_known" : "key_lighthouse_unknown";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        // === ДЕТСКИЙ РИСУНОК ===
+        else if (item.itemName == "Детский рисунок")
+        {
+            ThoughtsManager.TriggerThought("child_drawing");
+        }
+        // === УНИКАЛЬНЫЕ ЗАПИСКИ (Срабатывает только при ПЕРВОМ подборе, currentCount == 0) ===
+        else if (!item.isStackable && !string.IsNullOrWhiteSpace(item.noteText))
+        {
+            switch (item.itemName)
+            {
+                case "Записка у ящика": if (currentCount == 0) ThoughtsManager.TriggerThought("note_box"); break;
+                case "Записка на тумбе": if (currentCount == 0) ThoughtsManager.TriggerThought("note_dresser"); break;
+                case "Записка в печи": if (currentCount == 0) ThoughtsManager.TriggerThought("note_stove"); break;
+                case "Записка на кресле": if (currentCount == 0) ThoughtsManager.TriggerThought("note_chair"); break;
+                case "Записка у люка в маяк": if (currentCount == 0) ThoughtsManager.TriggerThought("note_hatch"); break;
+                case "Записка на пульте": if (currentCount == 0) ThoughtsManager.TriggerThought("note_remote"); break;
+                case "Записка на столе": if (currentCount == 0) ThoughtsManager.TriggerThought("note_table"); break;
+                case "Записка на кровати": if (currentCount == 0) ThoughtsManager.TriggerThought("note_bed"); break;
+                case "Записка на 2 этаже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_floor2"); break;
+                case "Записка в гараже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_garage"); break;
+                case "Записка на холодильнике": if (currentCount == 0) ThoughtsManager.TriggerThought("note_fridge"); break;
+                case "Записка на 3 этаже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_floor3"); break;
+                case "Записка на пристани": if (currentCount == 0) ThoughtsManager.TriggerThought("note_pier"); break;
+                case "Записка на фламинго": if (currentCount == 0) ThoughtsManager.TriggerThought("note_flamingo"); break;
+            }
+        }
+
+        // === ФОНАРИК (Старая логика) ===
         if (item.itemName == "Фонарик")
         {
-            // ВАЖНО: Убедись, что itemName записки в Инспекторе написан ТОЧНО так же!
-            // Если записка называется "Записка 1" или "Первая записка" — поправь строку ниже.
             bool hasFirstNote = HasItem("Записка у пристани"); 
-            
             string thoughtId = hasFirstNote ? "flashlight_with_note" : "flashlight_without_note";
-            
             ThoughtsManager.TriggerThought(thoughtId);
         }
 
+        // Теперь добавляем предмет в инвентарь
+        items.Add(item);
+        
+        Debug.Log($"[ИНВЕНТАРЬ] Подобран предмет. item.itemName = '{item.itemName}'");
         CheckForEasterEggs(item.itemName);
     }
 

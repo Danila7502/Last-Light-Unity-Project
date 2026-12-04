@@ -549,7 +549,7 @@ public class InventoryUI : MonoBehaviour
 
     private void DrawBelt(float width, float height)
     {
-        var uniqueItems = GetUniqueItems();
+        var hotbarItems = GetHotbarSlots(); // <-- ИСПОЛЬЗУЕМ НОВЫЙ МЕТОД
         const int slots = 10;
         const float size = 40f;
         const float gap = 3f;
@@ -563,15 +563,15 @@ public class InventoryUI : MonoBehaviour
             var slot = new Rect(panel.x + 4f + i * (size + gap), panel.y + 4f, size, size);
             Outline(slot, EmptySlot, BeltEdge);
             
-            if (i < uniqueItems.Count)
+            if (i < hotbarItems.Count)
             {
-                DrawIcon(slot, uniqueItems[i].item, false);
+                DrawIcon(slot, hotbarItems[i].item, false);
                 
                 // Если количество > 1, показываем xN в правом нижнем углу ячейки
-                if (uniqueItems[i].count > 1)
+                if (hotbarItems[i].count > 1)
                 {
                     GUI.Label(new Rect(slot.xMax - 18f, slot.yMax - 14f, 18f, 14f), 
-                        "x" + uniqueItems[i].count, caption);
+                        "x" + hotbarItems[i].count, caption);
                 }
             }
         }
@@ -592,43 +592,45 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        var uniqueItems = GetUniqueItems();
-        if (uniqueItems.Count == 0)
+        var detailedItems = GetDetailedSlots(); // <-- ИСПОЛЬЗУЕМ НОВЫЙ МЕТОД
+        
+        if (detailedItems.Count == 0)
         {
             GUI.Label(new Rect(panel.x + 24f, panel.y + 76f, 300f, 36f), "Пока пусто", hint);
             return;
         }
 
         var list = new Rect(panel.x + 18f, panel.y + 63f, panel.width - 36f, panel.height - 79f);
-        var content = new Rect(0f, 0f, list.width - 18f, uniqueItems.Count * 58f);
+        var content = new Rect(0f, 0f, list.width - 18f, detailedItems.Count * 58f);
 
         scroll = GUI.BeginScrollView(list, scroll, content);
 
         Item selectedNote = null;
-        for (int i = 0; i < uniqueItems.Count; i++)
+        for (int i = 0; i < detailedItems.Count; i++)
         {
-            InventorySlot slot = uniqueItems[i];
-            if (slot.item == null) continue;
+            InventorySlot slotData = detailedItems[i];
+            if (slotData.item == null) continue;
 
             float y = i * 58f;
-            DrawIcon(new Rect(0f, y, 51f, 51f), slot.item);
+            DrawIcon(new Rect(0f, y, 51f, 51f), slotData.item);
             
-            // Имя предмета + количество если > 1
-            string displayName = slot.item.itemName;
-            if (slot.count > 1)
-                displayName += $"  x{slot.count}";
+            // В полном инвентаре для записок и ключей количество всегда 1, 
+            // но для изоленты/таблеток покажем xN, если нужно
+            string displayName = slotData.item.itemName;
+            if (slotData.count > 1)
+                displayName += $"  x{slotData.count}";
             
             GUI.Label(new Rect(64f, y, 275f, 25f), displayName, body);
 
-            if (string.IsNullOrWhiteSpace(slot.item.noteText))
+            if (string.IsNullOrWhiteSpace(slotData.item.noteText))
             {
-                GUI.Label(new Rect(64f, y + 24f, content.width - 70f, 28f), slot.item.description, hint);
+                GUI.Label(new Rect(64f, y + 24f, content.width - 70f, 28f), slotData.item.description, hint);
             }
             else if (GUI.Button(new Rect(content.width - 86f, y + 13f, 76f, 27f), "Читать"))
             {
                 PlayBagClickSound();
-                selectedNote = slot.item;
-            }
+                selectedNote = slotData.item;
+            }    
         }
 
         GUI.EndScrollView();
@@ -696,20 +698,41 @@ public class InventoryUI : MonoBehaviour
     /// Возвращает список уникальных предметов с их количеством.
     /// Стакаемые предметы группируются, неstackable — показываются по одному.
     /// </summary>
-    private List<InventorySlot> GetUniqueItems()
+    // === ВСПОМОГАТЕЛЬНЫЕ ПРОВЕРКИ ===
+    private bool IsNote(Item item) => item != null && !string.IsNullOrWhiteSpace(item.noteText);
+    private bool IsKey(Item item) => item != null && item.itemName.Contains("Ключ");
+
+    /// <summary>
+    /// Слоты для ПОЯСА (10 слотов на экране). 
+    /// Здесь ВСЕ записки и ВСЕ ключи группируются в один слот каждый.
+    /// </summary>
+    private List<InventorySlot> GetHotbarSlots()
     {
         var result = new List<InventorySlot>();
-        var items = Inventory.Instance.items;
-        
-        foreach (Item item in items)
+        int noteCount = 0;
+        int keyCount = 0;
+        Item firstNote = null;
+        Item firstKey = null;
+
+        foreach (var item in Inventory.Instance.items)
         {
             if (item == null) continue;
-            
-            if (item.isStackable)
+
+            if (IsNote(item))
             {
-                // Проверяем, есть ли уже этот предмет в списке
+                noteCount++;
+                if (firstNote == null) firstNote = item; // Запоминаем первую записку для иконки/текста
+            }
+            else if (IsKey(item))
+            {
+                keyCount++;
+                if (firstKey == null) firstKey = item;
+            }
+            else
+            {
+                // Для всех остальных предметов (изолента, таблетки и т.д.) работает обычная стакаемость
                 InventorySlot existing = result.Find(s => s.item.itemName == item.itemName);
-                if (existing != null)
+                if (existing != null && item.isStackable)
                 {
                     existing.count++;
                 }
@@ -718,13 +741,60 @@ public class InventoryUI : MonoBehaviour
                     result.Add(new InventorySlot(item, 1));
                 }
             }
-            else
+        }
+
+        // Добавляем сгруппированные записки и ключи в конец списка (или можно в начало, поменяв порядок)
+        if (noteCount > 0 && firstNote != null)
+            result.Add(new InventorySlot(firstNote, noteCount));
+            
+        if (keyCount > 0 && firstKey != null)
+            result.Add(new InventorySlot(firstKey, keyCount));
+
+        return result;
+    }
+
+    /// <summary>
+    /// Слоты для ПОЛНОГО ИНВЕНТАРЯ (окно по Tab).
+    /// Здесь записки и ключи отображаются ПО ОТДЕЛЬНОСТИ, а остальные предметы стакаются.
+    /// </summary>
+    private List<InventorySlot> GetDetailedSlots()
+    {
+        var result = new List<InventorySlot>();
+
+        // 1. Сначала добавляем ВСЕ записки по отдельности
+        foreach (var item in Inventory.Instance.items)
+        {
+            if (IsNote(item))
             {
-                // Неstackable предметы добавляются как есть (каждый отдельно)
                 result.Add(new InventorySlot(item, 1));
             }
         }
-        
+
+        // 2. Затем добавляем ВСЕ ключи по отдельности
+        foreach (var item in Inventory.Instance.items)
+        {
+            if (IsKey(item))
+            {
+                result.Add(new InventorySlot(item, 1));
+            }
+        }
+
+        // 3. Все остальные предметы добавляем с обычной логикой стаков (изолента x2, таблетки x3 и т.д.)
+        foreach (var item in Inventory.Instance.items)
+        {
+            if (item == null || IsNote(item) || IsKey(item)) continue; // Пропускаем уже добавленные
+
+            InventorySlot existing = result.Find(s => s.item.itemName == item.itemName);
+            if (existing != null && item.isStackable)
+            {
+                existing.count++;
+            }
+            else
+            {
+                result.Add(new InventorySlot(item, 1));
+            }
+        }
+
         return result;
     }
 
