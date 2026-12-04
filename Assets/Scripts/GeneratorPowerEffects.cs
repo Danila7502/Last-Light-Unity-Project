@@ -133,4 +133,15 @@ public class GeneratorPowerEffects : MonoBehaviour
         if (motorAudioSource != null)
             Destroy(motorAudioSource);
     }
+
+    /// <summary>
+    /// Принудительно возвращает материал с шумом на экран телевизора
+    /// </summary>
+    public void RestoreStaticScreen()
+    {
+        if (screen != null && screenMaterial != null)
+        {
+            screen.sharedMaterial = screenMaterial;
+        }
+    }
 }

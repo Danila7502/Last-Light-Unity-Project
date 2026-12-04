@@ -100,6 +100,15 @@ public class InteractionPrompt : MonoBehaviour
                 promptText.enabled = true;
                 return;
             }
+
+            // --- Проверка на Видеокассету ---
+            VHSTape vhsTape = hit.collider.GetComponentInParent<VHSTape>();
+            if (vhsTape != null)
+            {
+                promptText.text = vhsTape.GetPrompt();
+                promptText.enabled = true;
+                return;
+            }
         }
 
         promptText.enabled = false;

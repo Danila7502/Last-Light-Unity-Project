@@ -14,7 +14,7 @@ public class PlayerInteraction : MonoBehaviour
 
     [Header("Nail Hold")]
     public float nailHoldTime = 2f;
-    public Image holdProgressImage;   // �����������
+    public Image holdProgressImage;
 
     private Nail currentNail;
     private float holdTimer = 0f;
@@ -35,7 +35,6 @@ public class PlayerInteraction : MonoBehaviour
         {
             GeneratorWires.ResolveInteraction(ray, range, ref hit);
 
-            // A plank or the door can sit slightly in front of a nail's collider.
             if (hit.collider.GetComponentInParent<Nail>() == null &&
                 hit.collider.GetComponentInParent<BoardedDoor>() is BoardedDoor door &&
                 door.TryGetNailHit(ray, Mathf.Min(range, hit.distance + 0.18f), out RaycastHit nailHit))
@@ -46,7 +45,6 @@ public class PlayerInteraction : MonoBehaviour
                 return true;
         }
 
-        // Thin pickups tolerate a slight aim error, with a clear ray to each candidate.
         Vector3 axis = Mathf.Abs(ray.direction.y) > 0.99f ? Vector3.forward : Vector3.up;
         Vector3 right = Vector3.Cross(axis, ray.direction).normalized * PickupAimTolerance;
         Vector3 up = Vector3.Cross(ray.direction, right);
@@ -101,7 +99,8 @@ public class PlayerInteraction : MonoBehaviour
             collider.GetComponentInParent<KeypadController>() != null ||
             collider.GetComponentInParent<CrateLid>() != null ||
             collider.GetComponentInParent<DoorController>() != null ||
-            collider.GetComponentInParent<Nail>() != null;
+            collider.GetComponentInParent<Nail>() != null ||
+            collider.GetComponentInParent<VHSTape>() != null; // <-- 1. ДОБАВЛЕНО: теперь луч "видит" кассету
     }
 
     void Update()
@@ -171,6 +170,7 @@ public class PlayerInteraction : MonoBehaviour
             ResetHold();
             nail.Pull();
         }
+        // 2. УДАЛЕНО: отсюда был убран ошибочный блок проверки кассеты, который вызывал Unreachable code
     }
 
     void ResetHold()
@@ -181,7 +181,6 @@ public class PlayerInteraction : MonoBehaviour
             crowbar.StopPrying();
         }
         
-        // Останавливаем звук скрежета при отпускании кнопки
         if (currentNail != null)
         {
             currentNail.StopPryingSound();
@@ -205,7 +204,6 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        // --- Кодовый замок ---
         KeypadController keypad = hit.collider.GetComponentInParent<KeypadController>();
         if (keypad != null)
         {
@@ -214,9 +212,25 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         DoorController door = hit.collider.GetComponentInParent<DoorController>();
-        if (door != null) { door.Interact(); return; }
+        if (door != null) 
+        { 
+            door.Interact(); 
+            return; 
+        }
 
         Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
-        if (interactable != null) { interactable.OnInteract(); return; }
+        if (interactable != null) 
+        { 
+            interactable.OnInteract(); 
+            return; 
+        }
+
+        // === 3. НОВОЕ: Проверка на Видеокассету добавлена в правильное место ===
+        VHSTape vhsTape = hit.collider.GetComponentInParent<VHSTape>();
+        if (vhsTape != null)
+        {
+            vhsTape.OnInteract();
+            return;
+        }
     }
 }
