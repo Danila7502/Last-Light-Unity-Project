@@ -25,8 +25,6 @@ public class LampController : MonoBehaviour
     {
         lights = GetComponentsInChildren<Light>();
         renderers = GetComponentsInChildren<Renderer>();
-        
-        Debug.Log($"[LAMP START] {gameObject.name} | Lights: {lights.Length}, Renderers: {renderers.Length} | UseEmission: {useEmission} | LightOnly: {lightOnly} | HasOffMat: {offMaterial != null}");
 
         if (renderers != null && renderers.Length > 0 && !lightOnly)
         {
@@ -40,10 +38,9 @@ public class LampController : MonoBehaviour
             }
         }
 
-        // === ИСПРАВЛЕНИЕ: инициализируем isOn в противоположном состоянии ===
-        // Чтобы первый вызов SetPower(startsOn) гарантированно прошёл проверку
+        // Инициализируем isOn в противоположном состоянии, 
+        // чтобы первый вызов SetPower(startsOn) гарантированно сработал
         isOn = !startsOn;
-        // ================================================================
 
         SetPower(startsOn);
     }
@@ -52,8 +49,6 @@ public class LampController : MonoBehaviour
     {
         if (isOn == enabled) return;
         isOn = enabled;
-
-        Debug.Log($"[LAMP POWER] {gameObject.name} -> Включение: {enabled}");
 
         // 1. Включаем/выключаем ВСЕ найденные источники света
         if (lights != null)
@@ -67,14 +62,12 @@ public class LampController : MonoBehaviour
         // 2. Если lightOnly = true, больше ничего не делаем
         if (lightOnly)
         {
-            Debug.Log($"  -> LightOnly режим, материал не трогаем");
             return;
         }
 
         // 3. Меняем визуал (материал или эмиссию)
         if (renderers == null || renderers.Length == 0) 
         {
-            Debug.LogWarning($"[LAMP ERROR] {gameObject.name} НЕ НАЙДЕН Renderer!");
             return;
         }
 
@@ -87,13 +80,11 @@ public class LampController : MonoBehaviour
             {
                 if (enabled)
                 {
-                    Debug.Log($"  -> Включаем эмиссию: {originalEmissionColors[i]}");
                     renderer.sharedMaterial.SetColor("_EmissionColor", originalEmissionColors[i]);
                     renderer.sharedMaterial.EnableKeyword("_EMISSION");
                 }
                 else
                 {
-                    Debug.Log("  -> Выключаем эмиссию (Black)");
                     renderer.sharedMaterial.SetColor("_EmissionColor", Color.black);
                     renderer.sharedMaterial.DisableKeyword("_EMISSION");
                 }
@@ -101,7 +92,6 @@ public class LampController : MonoBehaviour
             else
             {
                 Material targetMat = enabled ? originalMaterials[i] : offMaterial;
-                Debug.Log($"  -> Меняем материал на: {targetMat.name} (Оригинал: {originalMaterials[i].name})");
                 renderer.sharedMaterial = targetMat;
             }
         }
