@@ -33928,7 +33928,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   islandCenter: {fileID: 0}
+  warningDistance: 25
   dangerDistance: 40
+  warningCooldown: 20
   cameraToBob: {fileID: 1550290451}
   bobSpeed: 3
   bobAmplitude: 0.25

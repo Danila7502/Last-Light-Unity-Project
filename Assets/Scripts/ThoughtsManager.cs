@@ -14,6 +14,7 @@ public class ThoughtsManager : MonoBehaviour
         public float displayTime = 4f;   // Сколько секунд показывать после полного появления
         public float fadeInTime = 0.5f;  // Время плавного появления
         public float fadeOutTime = 0.8f; // Время плавного исчезновения
+        public bool isRepeatable = false; 
     }
 
     [Header("Звук печати")]
@@ -237,6 +238,37 @@ public class ThoughtsManager : MonoBehaviour
             typeSpeed = 0.06f, displayTime = 5f, fadeInTime = 0.5f, fadeOutTime = 1.2f 
         });
 
+        // === ПРЕДУПРЕЖДЕНИЯ В ВОДЕ ===
+        allThoughts.Add(new Thought { 
+            id = "water_warn_1", 
+            text = "Какая холодная вода...", 
+            typeSpeed = 0.08f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f,
+            isRepeatable = true
+        });
+        allThoughts.Add(new Thought { 
+            id = "water_warn_2", 
+            text = "Эта вода слишком холодная...", 
+            typeSpeed = 0.08f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f,
+            isRepeatable = true 
+        });
+        allThoughts.Add(new Thought { 
+            id = "water_warn_3", 
+            text = "Не стоит заходить так далеко...", 
+            typeSpeed = 0.08f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f,
+            isRepeatable = true 
+        });
+        allThoughts.Add(new Thought { 
+            id = "water_warn_4", 
+            text = "Течение становится сильнее. Нужно вернуться.", 
+            typeSpeed = 0.08f, displayTime = 4f, fadeInTime = 0.5f, fadeOutTime = 1f,
+            isRepeatable = true 
+        });
+        allThoughts.Add(new Thought { 
+            id = "water_warn_5", 
+            text = "Здесь слишком глубоко. Я не должен быть здесь.", 
+            typeSpeed = 0.08f, displayTime = 4f, fadeInTime = 0.5f, fadeOutTime = 1f,
+            isRepeatable = true 
+        });
 
     }
 
@@ -252,7 +284,8 @@ public class ThoughtsManager : MonoBehaviour
             return;
         }
 
-        if (Instance.shownThoughts.Contains(thoughtId))
+        // === ИЗМЕНЕННАЯ СТРОКА: пропускаем проверку, если мысль можно повторять ===
+        if (!thought.isRepeatable && Instance.shownThoughts.Contains(thoughtId))
         {
             Debug.Log($"Мысль '{thoughtId}' уже была показана, пропускаем.");
             return;
