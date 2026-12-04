@@ -17,6 +17,13 @@ public class DoorController : MonoBehaviour
     [Tooltip("Через сколько секунд после открытия показать мысль")]
     public float thoughtDelay = 1f;
 
+    [Header("Сюжетная блокировка")]
+    [Tooltip("Была ли дверь заблокирована скриптом маяка")]
+    private bool isNarrativeLocked = false;
+    
+    [Tooltip("Показывали ли мы уже мысль о закрытой двери")]
+    private bool hasShownNarrativeLockThought = false;
+
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip openSound;      // Скрип петель / толчок двери
@@ -49,6 +56,20 @@ public class DoorController : MonoBehaviour
     {
         if (isLocked)
         {
+            // === НОВОЕ: Проверка на сюжетную блокировку ===
+            if (isNarrativeLocked && !hasShownNarrativeLockThought)
+            {
+                hasShownNarrativeLockThought = true; // Больше этот текст не покажется
+                ThoughtsManager.TriggerThought("door_locked_narrative");
+                
+                // Проигрываем звук запертой двери (опционально, для атмосферы)
+                if (audioSource != null && lockedSound != null)
+                    audioSource.PlayOneShot(lockedSound);
+                return;
+            }
+            // ==============================================
+
+            // Обычная логика ключа (не сработает, т.к. requiredKey = "")
             if (!string.IsNullOrEmpty(requiredKey) &&
                 Inventory.Instance != null &&
                 Inventory.Instance.HasItem(requiredKey))
@@ -56,12 +77,6 @@ public class DoorController : MonoBehaviour
                 isLocked = false;
                 if (audioSource != null && unlockSound != null)
                     audioSource.PlayOneShot(unlockSound);
-                
-                if (consumeKey)
-                {
-                    // Тут можно добавить логику удаления ключа из инвентаря, если нужно
-                    Debug.Log($"Ключ использован: {requiredKey}");
-                }
             }
             else
             {
@@ -78,10 +93,9 @@ public class DoorController : MonoBehaviour
 
         if (audioSource != null && openSound != null)
         {
-            // Небольшая задержка, чтобы звук открывания совпал с началом движения
             audioSource.PlayOneShot(openSound);
         }
-        // === НОВОЕ: Показываем мысль с задержкой (только если дверь открывается, а не закрывается) ===
+        
         if (isOpen && !string.IsNullOrEmpty(thoughtId))
         {
             Invoke(nameof(TriggerDoorThought), thoughtDelay);
@@ -103,6 +117,22 @@ public class DoorController : MonoBehaviour
     public void Unlock()
     {
         isLocked = false;
+    }
+
+    /// <summary>
+    /// Бесшумно закрывает дверь и блокирует её навсегда (ключи больше не работают).
+    /// </summary>
+    public void SilentLockAndClose()
+    {
+        isLocked = true;
+        requiredKey = ""; // Очищаем требование ключа
+        isNarrativeLocked = true; // <-- НОВОЕ: помечаем как сюжетную блокировку
+        
+        if (isOpen)
+        {
+            isOpen = false;
+            StartCoroutine(RotateDoor(closedRotation));
+        }
     }
 
     private void TriggerDoorThought()

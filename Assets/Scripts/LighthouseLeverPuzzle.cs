@@ -8,6 +8,10 @@ public sealed class LighthouseLeverPuzzle : MonoBehaviour
     [SerializeField] private Transform[] levers;
     [SerializeField] private AudioClip leverSound;
 
+    [Header("Сюжетные триггеры")]
+    [Tooltip("Дверь в дом, которая захлопнется после включения маяка")]
+    [SerializeField] private DoorController houseDoorToLock;
+
     private static readonly int[] Sequence = { 1, 0, 2 };
     private static readonly string[] LeverNames = { "I", "II", "III" };
     private Quaternion[] restRotations;
@@ -88,8 +92,15 @@ public sealed class LighthouseLeverPuzzle : MonoBehaviour
             if (solved)
             {
                 lighthouse.SetLit(true);
+                
                 // === НОВОЕ: Фраза при успешном включении маяка ===
                 ThoughtsManager.TriggerThought("lighthouse_lit");
+
+                // === НОВОЕ: Бесшумно запираем дверь в дом ===
+                if (houseDoorToLock != null)
+                {
+                    houseDoorToLock.SilentLockAndClose();
+                }
             }
         }
         moving = false;
