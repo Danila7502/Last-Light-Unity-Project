@@ -28,8 +28,20 @@ public class Inventory : MonoBehaviour
         // Узнаем количество ДО добавления нового предмета
         int currentCount = GetItemCount(item);
 
+        // === ИЗОЛЕНТА ===
+        if (item.itemName == "Изолента")
+        {
+            string thoughtId = (currentCount == 0) ? "tape_first" : "tape_duplicate";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
+        // === ОТВЁРТКА ===
+        else if (item.itemName == "Отвертка" || item.itemName == "Отвёртка") // Проверка на случай буквы 'ё'
+        {
+            string thoughtId = (currentCount == 0) ? "screwdriver_first" : "screwdriver_duplicate";
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
         // === ЛОМ ===
-        if (item.itemName == "Лом")
+        else if (item.itemName == "Лом")
         {
             string thoughtId = HasItem("Записка в печи") ? "crowbar_known" : "crowbar_unknown";
             ThoughtsManager.TriggerThought(thoughtId);
@@ -37,7 +49,10 @@ public class Inventory : MonoBehaviour
         // === ЗАПИСКИ С ЦИФРАМИ (их 3, имя одинаковое) ===
         else if (item.itemName == "Записка с цифрой")
         {
-            string thoughtId = (currentCount == 0) ? "number_note_1" : "number_note_2";
+            string thoughtId;
+            if (currentCount == 0) thoughtId = "number_note_1";
+            else if (currentCount == 1) thoughtId = "number_note_2";
+            else thoughtId = "number_note_3"; // <-- ДОБАВЛЕНО: третья записка
             ThoughtsManager.TriggerThought(thoughtId);
         }
         // === ДЕТАЛЬ ОТ ГЕНЕРАТОРА ===
@@ -72,27 +87,6 @@ public class Inventory : MonoBehaviour
         else if (item.itemName == "Детский рисунок")
         {
             ThoughtsManager.TriggerThought("child_drawing");
-        }
-        // === УНИКАЛЬНЫЕ ЗАПИСКИ (Срабатывает только при ПЕРВОМ подборе, currentCount == 0) ===
-        else if (!item.isStackable && !string.IsNullOrWhiteSpace(item.noteText))
-        {
-            switch (item.itemName)
-            {
-                case "Записка у ящика": if (currentCount == 0) ThoughtsManager.TriggerThought("note_box"); break;
-                case "Записка на тумбе": if (currentCount == 0) ThoughtsManager.TriggerThought("note_dresser"); break;
-                case "Записка в печи": if (currentCount == 0) ThoughtsManager.TriggerThought("note_stove"); break;
-                case "Записка на кресле": if (currentCount == 0) ThoughtsManager.TriggerThought("note_chair"); break;
-                case "Записка у люка в маяк": if (currentCount == 0) ThoughtsManager.TriggerThought("note_hatch"); break;
-                case "Записка на пульте": if (currentCount == 0) ThoughtsManager.TriggerThought("note_remote"); break;
-                case "Записка на столе": if (currentCount == 0) ThoughtsManager.TriggerThought("note_table"); break;
-                case "Записка на кровати": if (currentCount == 0) ThoughtsManager.TriggerThought("note_bed"); break;
-                case "Записка на 2 этаже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_floor2"); break;
-                case "Записка в гараже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_garage"); break;
-                case "Записка на холодильнике": if (currentCount == 0) ThoughtsManager.TriggerThought("note_fridge"); break;
-                case "Записка на 3 этаже": if (currentCount == 0) ThoughtsManager.TriggerThought("note_floor3"); break;
-                case "Записка на пристани": if (currentCount == 0) ThoughtsManager.TriggerThought("note_pier"); break;
-                case "Записка на фламинго": if (currentCount == 0) ThoughtsManager.TriggerThought("note_flamingo"); break;
-            }
         }
 
         // === ФОНАРИК (Старая логика) ===
@@ -175,5 +169,44 @@ public class Inventory : MonoBehaviour
                 removed++;
             }
         }
+    }
+
+    /// <summary>
+    /// Возвращает ID мысли, которая должна сработать ПОСЛЕ закрытия окна чтения этой записки.
+    /// </summary>
+    public string GetNoteCloseThoughtId(Item item)
+    {
+        if (item == null || string.IsNullOrWhiteSpace(item.noteText)) return null;
+
+        // Количество УЖЕ в инвентаре (так как этот метод вызывается после AddItem)
+        int count = GetItemCount(item); 
+
+        if (item.itemName == "Записка с цифрой")
+        {
+            if (count == 1) return "number_note_1";
+            if (count == 2) return "number_note_2";
+            if (count == 3) return "number_note_3";
+        }
+
+        switch (item.itemName)
+        {
+            case "Записка у пристани": return "first_note_david";
+            case "Записка у ящика": return "note_box";
+            case "Записка на тумбе": return "note_dresser";
+            case "Записка в печи": return "note_stove";
+            case "Записка на кресле": return "note_chair";
+            case "Записка у люка в маяк": return "note_hatch";
+            case "Записка на пульте": return "note_remote";
+            case "Записка на столе": return "note_table";
+            case "Записка на кровати": return "note_bed";
+            case "Записка на 2 этаже": return "note_floor2";
+            case "Записка в гараже": return "note_garage";
+            case "Записка на холодильнике": return "note_fridge";
+            case "Записка на 3 этаже": return "note_floor3";
+            case "Записка на пристани": return "note_pier";
+            case "Записка на фламинго": return "note_flamingo";
+        }
+
+        return null;
     }
 }

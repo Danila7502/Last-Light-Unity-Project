@@ -70,10 +70,11 @@ public class Interactable : MonoBehaviour
             // 3. Добавляем в инвентарь
             Inventory.Instance.AddItem(item);
             
-            // 4. Показываем UI (если это записка)
+            // 4. Показываем UI (если это записка) и передаем ID мысли для отложенного показа
             if (!string.IsNullOrWhiteSpace(item.noteText))
             {
-                InventoryUI.Read(item); 
+                string thoughtId = Inventory.Instance.GetNoteCloseThoughtId(item);
+                InventoryUI.Read(item, false, thoughtId); 
             }
             
             Debug.Log($"Подобрано: {item.itemName}");

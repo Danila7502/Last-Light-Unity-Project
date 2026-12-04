@@ -46,6 +46,7 @@ public class InventoryUI : MonoBehaviour
     private PlayerMovement pausedMovement;
     private Item reading;
     private bool isReadingFromInventory = false;
+    private string pendingThoughtOnClose = null;
     private bool showingBag;
     private bool showingPauseMenu;
     private bool showingSettings;
@@ -131,15 +132,21 @@ public class InventoryUI : MonoBehaviour
 
     public static void Read(Item note)
     {
-        Read(note, false); // По умолчанию — первое прочтение (при подборе)
+        Read(note, false, null);
     }
 
-    public static void Read(Item note, bool fromInventory)
+    public static void Read(Item note, bool fromInventory, string thoughtIdToTriggerOnClose = null)
     {
         if (instance == null || note == null || string.IsNullOrWhiteSpace(note.noteText))
             return;
 
         instance.isReadingFromInventory = fromInventory;
+        
+        // Запоминаем мысль ТОЛЬКО если это первое чтение (не из инвентаря)
+        instance.pendingThoughtOnClose = (!fromInventory && !string.IsNullOrEmpty(thoughtIdToTriggerOnClose)) 
+            ? thoughtIdToTriggerOnClose 
+            : null;
+            
         instance.PausePlayer();
         instance.reading = note;
     }
@@ -279,22 +286,24 @@ public class InventoryUI : MonoBehaviour
     {
         bool wasOpen = reading != null || showingBag;
         
-        // 1. ЗАПОМИНАЕМ, ЧТО ЭТО БЫЛА ПЕРВАЯ ЗАПИСКА (до того как обнулим reading!)
-        // ВАЖНО: "Первая записка" должно ТОЧНО совпадать с полем Item Name в Инспекторе
-        bool isFirstNote = reading != null && reading.itemName == "Записка у пристани" && !isReadingFromInventory;
-
+        // Сохраняем ID мысли перед тем, как обнулить reading
+        string thoughtToTrigger = pendingThoughtOnClose;
+        
         if (reading != null)
             reading = null;
         else
             showingBag = false;
 
+        // Очищаем отложенную мысль
+        pendingThoughtOnClose = null;
+
         if (wasOpen)
             PlayToggleSound();
 
-        // 2. ЗАПУСКАЕМ МЫСЛЬ
-        if (isFirstNote)
+        // === НОВОЕ: Запускаем мысль ПОСЛЕ закрытия окна чтения ===
+        if (!string.IsNullOrEmpty(thoughtToTrigger))
         {
-            ThoughtsManager.TriggerThought("first_note_david");
+            ThoughtsManager.TriggerThought(thoughtToTrigger);
         }
 
         if (!IsModal)
