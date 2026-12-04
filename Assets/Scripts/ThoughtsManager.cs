@@ -270,6 +270,24 @@ public class ThoughtsManager : MonoBehaviour
             isRepeatable = true 
         });
 
+        // === ДВЕРИ (вызываются с задержкой из DoorController) ===
+        allThoughts.Add(new Thought { id = "door_house", text = "Здесь кто-нибудь есть?", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "door_generator", text = "Вот и генератор...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "door_toilet", text = "Здесь тоже никого...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "door_lighthouse", text = "Вот и лампа. Я добрался до нее...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ГЕНЕРАТОР ===
+        allThoughts.Add(new Thought { id = "generator_success", text = "Отлично. Генератор работает...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+        allThoughts.Add(new Thought { id = "generator_fail_1", text = "Не заводиться...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f, isRepeatable = true });
+        allThoughts.Add(new Thought { id = "generator_fail_2", text = "Я что-то пропустил...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f, isRepeatable = true });
+        allThoughts.Add(new Thought { id = "generator_fail_3", text = "Хм. Не работает...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f, isRepeatable = true });
+
+        // === МАЯК ===
+        allThoughts.Add(new Thought { id = "lighthouse_lit", text = "Так. Свет я починил...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
+        // === ЯЩИК С КОДОМ ===
+        allThoughts.Add(new Thought { id = "crate_opened", text = "371... Подошел...", typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
+
     }
 
     // === ВЫЗВАТЬ МЫСЛЬ ПО ID ===

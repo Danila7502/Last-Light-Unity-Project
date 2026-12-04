@@ -86,7 +86,11 @@ public sealed class LighthouseLeverPuzzle : MonoBehaviour
             steps++;
             solved = steps == Sequence.Length;
             if (solved)
+            {
                 lighthouse.SetLit(true);
+                // === НОВОЕ: Фраза при успешном включении маяка ===
+                ThoughtsManager.TriggerThought("lighthouse_lit");
+            }
         }
         moving = false;
     }

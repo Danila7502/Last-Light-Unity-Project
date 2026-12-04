@@ -11,6 +11,12 @@ public class DoorController : MonoBehaviour
     [Tooltip("Тратится ли ключ при открытии двери")]
     public bool consumeKey = false;
 
+    [Header("Thought (опционально)")]
+    [Tooltip("ID мысли из ThoughtsManager. Оставь пустым, если мысль не нужна.")]
+    public string thoughtId = "";
+    [Tooltip("Через сколько секунд после открытия показать мысль")]
+    public float thoughtDelay = 1f;
+
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip openSound;      // Скрип петель / толчок двери
@@ -75,6 +81,11 @@ public class DoorController : MonoBehaviour
             // Небольшая задержка, чтобы звук открывания совпал с началом движения
             audioSource.PlayOneShot(openSound);
         }
+        // === НОВОЕ: Показываем мысль с задержкой (только если дверь открывается, а не закрывается) ===
+        if (isOpen && !string.IsNullOrEmpty(thoughtId))
+        {
+            Invoke(nameof(TriggerDoorThought), thoughtDelay);
+        }
     }
 
     System.Collections.IEnumerator RotateDoor(Quaternion target)
@@ -92,5 +103,13 @@ public class DoorController : MonoBehaviour
     public void Unlock()
     {
         isLocked = false;
+    }
+
+    private void TriggerDoorThought()
+    {
+        if (!string.IsNullOrEmpty(thoughtId))
+        {
+            ThoughtsManager.TriggerThought(thoughtId);
+        }
     }
 }

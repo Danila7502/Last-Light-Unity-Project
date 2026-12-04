@@ -95,6 +95,8 @@ public class KeypadController : MonoBehaviour
             audioSource.PlayOneShot(successSound);
         }
 
+        ThoughtsManager.TriggerThought("crate_opened");
+
         if (linkedLid != null) 
         {
             linkedLid.UnlockAndOpen(); // Тут сработает звук открытия самого ящика

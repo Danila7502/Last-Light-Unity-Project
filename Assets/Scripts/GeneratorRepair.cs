@@ -35,6 +35,16 @@ public class GeneratorRepair : MonoBehaviour
     public bool IsRunning { get; private set; }
     public bool HasPower { get; private set; }
 
+    [Header("Мысли генератора")]
+    [Tooltip("Задержка перед показом фразы при успешном запуске")]
+    public float successThoughtDelay = 1.5f;
+    
+    [Tooltip("Минимальное время между показами фраз при неудаче (защита от спама)")]
+    public float failThoughtCooldown = 6f;
+    
+    private float lastFailThoughtTime = -999f;
+    private readonly string[] failThoughts = { "generator_fail_1", "generator_fail_2", "generator_fail_3" };
+
     private void Awake()
     {
         SetPower(false);
@@ -267,14 +277,30 @@ public class GeneratorRepair : MonoBehaviour
 
     private void PullLever()
     {
-        if (IsRunning || !wires.IsComplete || !PartInstalled)
+        // === НЕУДАЧА: чего-то не хватает ===
+        if (!wires.IsComplete || !PartInstalled)
+        {
+            PlaySound(denyActionSound);
+            
+            // Показываем случайную фразу, если прошел кулдаун
+            if (Time.time - lastFailThoughtTime >= failThoughtCooldown)
+            {
+                string randomId = failThoughts[Random.Range(0, failThoughts.Length)];
+                ThoughtsManager.TriggerThought(randomId);
+                lastFailThoughtTime = Time.time;
+            }
+            return;
+        }
+
+        // === НЕЛЬЗЯ ДЕРНУТЬ ПОВТОРНО ===
+        if (IsRunning)
         {
             PlaySound(denyActionSound);
             return;
         }
 
+        // === УСПЕХ: запускаем генератор ===
         PlaySound(pullLeverSound);
-
         IsRunning = true;
         StartCoroutine(StartGenerator());
     }
@@ -292,6 +318,8 @@ public class GeneratorRepair : MonoBehaviour
         }
         handle.RotateAround(hinge, Vector3.up, pullAngle - angle);
         SetPower(true);
+        // === НОВОЕ: Фраза успеха с задержкой ===
+        Invoke(nameof(TriggerSuccessThought), successThoughtDelay);
         GeneratorPowerEffects effects = GetComponent<GeneratorPowerEffects>();
         if (effects == null)
         {
@@ -328,5 +356,9 @@ public class GeneratorRepair : MonoBehaviour
         {
             audioSource.PlayOneShot(clip);
         }
+    }
+    private void TriggerSuccessThought()
+    {
+        ThoughtsManager.TriggerThought("generator_success");
     }
 }
