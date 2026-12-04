@@ -109,6 +109,24 @@ public class InteractionPrompt : MonoBehaviour
                 promptText.enabled = true;
                 return;
             }
+
+            // --- Проверка на Гитару ---
+            Guitar guitar = hit.collider.GetComponentInParent<Guitar>();
+            if (guitar != null)
+            {
+                promptText.text = guitar.GetPrompt();
+                promptText.enabled = true;
+                return;
+            }
+
+            // --- Проверка на SoundInteractable ---
+            SoundInteractable soundObj = hit.collider.GetComponentInParent<SoundInteractable>();
+            if (soundObj != null)
+            {
+                promptText.text = soundObj.GetPrompt();
+                promptText.enabled = true;
+                return;
+            }
         }
 
         promptText.enabled = false;

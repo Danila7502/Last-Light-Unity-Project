@@ -100,7 +100,9 @@ public class PlayerInteraction : MonoBehaviour
             collider.GetComponentInParent<CrateLid>() != null ||
             collider.GetComponentInParent<DoorController>() != null ||
             collider.GetComponentInParent<Nail>() != null ||
-            collider.GetComponentInParent<VHSTape>() != null; // <-- 1. ДОБАВЛЕНО: теперь луч "видит" кассету
+            collider.GetComponentInParent<VHSTape>() != null || 
+            collider.GetComponentInParent<Guitar>() != null ||
+            collider.GetComponentInParent<SoundInteractable>() != null;
     }
 
     void Update()
@@ -230,6 +232,21 @@ public class PlayerInteraction : MonoBehaviour
         if (vhsTape != null)
         {
             vhsTape.OnInteract();
+            return;
+        }
+
+        // === Проверка на Гитару ===
+        Guitar guitar = hit.collider.GetComponentInParent<Guitar>();
+        if (guitar != null)
+        {
+            guitar.OnInteract();
+            return;
+        }
+        // === Проверка на SoundInteractable ===
+        SoundInteractable soundObj = hit.collider.GetComponentInParent<SoundInteractable>();
+        if (soundObj != null)
+        {
+            soundObj.OnInteract();
             return;
         }
     }
