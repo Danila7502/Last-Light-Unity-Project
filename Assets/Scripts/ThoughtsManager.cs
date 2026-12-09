@@ -299,6 +299,13 @@ public class ThoughtsManager : MonoBehaviour
             text = "Черт. Почему дверь закрыта...", 
             typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f 
         });
+
+
+        allThoughts.Add(new Thought { 
+            id = "stove_thought", 
+            text = "Нужен хоть какой-то свет. Можно разжечь печь...", 
+            typeSpeed = 0.07f, displayTime = 4f, fadeInTime = 0.5f, fadeOutTime = 1f 
+        });
     }
 
     // === ВЫЗВАТЬ МЫСЛЬ ПО ID ===

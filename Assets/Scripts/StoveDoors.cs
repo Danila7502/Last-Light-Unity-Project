@@ -8,6 +8,10 @@ public class StoveDoors : MonoBehaviour
     [Header("Звук")]
     public AudioClip stoveDoorSound; // Звук открытия/закрытия (скрип металла)
 
+    // Сохраняем ссылки на контроллеры дверей
+    private DoorController upperDoorController;
+    private DoorController lowerDoorController;
+
     private void Awake()
     {
         AddDoor(upperDoor, "Верхняя дверца", 3.85f, 0.28f);
@@ -21,7 +25,6 @@ public class StoveDoors : MonoBehaviour
 
         var hinge = new GameObject(doorName);
         hinge.transform.SetParent(transform, false);
-        // The model's right-hand hinges share the same vertical axis.
         hinge.transform.localPosition = new Vector3(5.861f, height, 1.648f);
         door.SetParent(hinge.transform, true);
 
@@ -33,16 +36,47 @@ public class StoveDoors : MonoBehaviour
         var controller = hinge.AddComponent<DoorController>();
         controller.openAngle = -95f;
         controller.openSpeed = 9f;
-        
-        // === НОВОЕ: Передаём звук в DoorController ===
+
+        // Передаём звук в DoorController
         if (stoveDoorSound != null)
         {
             controller.openSound = stoveDoorSound;
         }
-        // =============================================
+
+        // Сохраняем ссылку на нужный контроллер
+        if (doorName == "Нижняя дверца")
+            lowerDoorController = controller;
+        else if (doorName == "Верхняя дверца")
+            upperDoorController = controller;
 
         hinge.AddComponent<WorldAction>().Configure(
-            () => "Нажмите E — " + (controller.isLocked ? "дверца заперта" : (controller.IsOpen ? "закрыть дверцу" : "открыть дверцу")), // Добавлена проверка isLocked для безопасности
+            () => "Нажмите E — " + (controller.isLocked ? "дверца заперта" : (controller.IsOpen ? "закрыть дверцу" : "открыть дверцу")),
             controller.Interact);
+    }
+
+    /// <summary>
+    /// Навсегда блокирует нижнюю дверцу после розжига огня.
+    /// </summary>
+    public void LockLowerDoorPermanently()
+    {
+        if (lowerDoorController == null) return;
+
+        // Закрываем дверцу, если она открыта
+        if (lowerDoorController.IsOpen)
+        {
+            lowerDoorController.Interact();
+        }
+
+        // Блокируем взаимодействие навсегда
+        lowerDoorController.isLocked = true;
+        lowerDoorController.requiredKey = "";
+
+        // Отключаем коллайдер, чтобы игрок не мог навести прицел
+        Collider col = lowerDoorController.GetComponent<Collider>();
+        if (col != null) col.enabled = false;
+
+        // Отключаем WorldAction, чтобы подсказка не появлялась
+        var worldAction = lowerDoorController.GetComponent<WorldAction>();
+        if (worldAction != null) worldAction.enabled = false;
     }
 }

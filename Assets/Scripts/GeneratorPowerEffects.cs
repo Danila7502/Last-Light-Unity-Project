@@ -3,10 +3,10 @@ using UnityEngine;
 public class GeneratorPowerEffects : MonoBehaviour
 {
     [Header("Звук мотора")]
-    public AudioClip motorLoopClip; // <-- Сюда перетащишь готовый звук мотора
+    public AudioClip motorLoopClip;
     private AudioSource motorAudioSource;
 
-    // Переменные для телевизора (оставляем как было)
+    // Переменные для телевизора
     private Texture2D staticTexture;
     private Color32[] pixels;
     private AudioClip staticClip;
@@ -15,6 +15,10 @@ public class GeneratorPowerEffects : MonoBehaviour
     private Material originalScreenMaterial;
     private System.Random noise;
     private float nextFrame;
+
+    // === НОВОЕ: Ссылка на источник звука шума (для выключения) ===
+    private AudioSource staticAudioSource;
+    // ===========================================================
 
     public void Activate(Transform motorTransform, Renderer televisionScreen)
     {
@@ -27,11 +31,11 @@ public class GeneratorPowerEffects : MonoBehaviour
         if (motorLoopClip != null)
         {
             motorAudioSource.clip = motorLoopClip;
-            motorAudioSource.loop = true;               // Зацикливаем
-            motorAudioSource.spatialBlend = 1f;         // 3D звук (слышно только рядом)
-            motorAudioSource.volume = 1f;             // Громкость (можешь поменять от 0.1 до 1.0)
-            motorAudioSource.minDistance = 2f;          // Максимальная громкость в этих пределах
-            motorAudioSource.maxDistance = 15f;         // За этой дистанцией звука не будет
+            motorAudioSource.loop = true;
+            motorAudioSource.spatialBlend = 1f;
+            motorAudioSource.volume = 1f;
+            motorAudioSource.minDistance = 2f;
+            motorAudioSource.maxDistance = 15f;
             motorAudioSource.rolloffMode = AudioRolloffMode.Linear;
             motorAudioSource.Play();
         }
@@ -40,7 +44,7 @@ public class GeneratorPowerEffects : MonoBehaviour
             Debug.LogWarning("Не назначен звук мотора (motorLoopClip) в инспекторе!", this);
         }
 
-        // 2. НАСТРОЙКА ТЕЛЕВИЗОРА (оставляем твой оригинальный код)
+        // 2. НАСТРОЙКА ТЕЛЕВИЗОРА
         if (televisionScreen == null) return;
 
         screen = televisionScreen;
@@ -51,9 +55,11 @@ public class GeneratorPowerEffects : MonoBehaviour
         lamp.range = 2.5f;
         lamp.intensity = 0.65f;
 
-        staticClip = CreateSound(true); // Оставляем шум телевизора, если он работал
-        PlayLoop(screen.gameObject, staticClip, 0.14f, 4f);
-        
+        staticClip = CreateSound(true);
+        // === НОВОЕ: Сохраняем ссылку на AudioSource шума ===
+        staticAudioSource = PlayLoop(screen.gameObject, staticClip, 0.14f, 4f);
+        // ===================================================
+
         originalScreenMaterial = screen.sharedMaterial;
         if (originalScreenMaterial == null) return;
 
@@ -89,7 +95,6 @@ public class GeneratorPowerEffects : MonoBehaviour
         staticTexture.Apply(false);
     }
 
-    // Метод CreateSound оставляем ТОЛЬКО для шума телевизора
     private static AudioClip CreateSound(bool hiss)
     {
         const int sampleRate = 22050;
@@ -109,7 +114,8 @@ public class GeneratorPowerEffects : MonoBehaviour
         return clip;
     }
 
-    private static void PlayLoop(GameObject sourceObject, AudioClip clip, float volume, float range)
+    // === ИЗМЕНЕНО: возвращает AudioSource вместо void ===
+    private static AudioSource PlayLoop(GameObject sourceObject, AudioClip clip, float volume, float range)
     {
         var source = sourceObject.AddComponent<AudioSource>();
         source.clip = clip;
@@ -120,6 +126,7 @@ public class GeneratorPowerEffects : MonoBehaviour
         source.maxDistance = range;
         source.rolloffMode = AudioRolloffMode.Linear;
         source.Play();
+        return source;
     }
 
     private void OnDestroy()
@@ -129,7 +136,6 @@ public class GeneratorPowerEffects : MonoBehaviour
         Destroy(screenMaterial);
         Destroy(staticTexture);
         Destroy(staticClip);
-        // Удаляем источник звука мотора при уничтожении объекта
         if (motorAudioSource != null)
             Destroy(motorAudioSource);
     }
@@ -142,6 +148,32 @@ public class GeneratorPowerEffects : MonoBehaviour
         if (screen != null && screenMaterial != null)
         {
             screen.sharedMaterial = screenMaterial;
+        }
+    }
+
+    /// <summary>
+    /// Включает или выключает звук шума на телевизоре
+    /// </summary>
+    public void SetStaticSoundEnabled(bool enabled)
+    {
+        if (staticAudioSource != null)
+        {
+            staticAudioSource.mute = !enabled;
+        }
+    }
+
+    /// <summary>
+    /// Полностью выключает телевизор (чёрный экран и тишина) — для блэкаута
+    /// </summary>
+    public void TurnOffTV()
+    {
+        if (screen != null)
+        {
+            screen.enabled = false;
+        }
+        if (staticAudioSource != null)
+        {
+            staticAudioSource.mute = true;
         }
     }
 }

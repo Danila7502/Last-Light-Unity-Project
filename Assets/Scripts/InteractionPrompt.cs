@@ -127,6 +127,19 @@ public class InteractionPrompt : MonoBehaviour
                 promptText.enabled = true;
                 return;
             }
+
+            // --- Проверка на Печь ---
+            StoveFireManager stove = hit.collider.GetComponentInParent<StoveFireManager>();
+            if (stove != null)
+            {
+                string prompt = stove.GetPrompt();
+                if (!string.IsNullOrEmpty(prompt))
+                {
+                    promptText.text = prompt;
+                    promptText.enabled = true;
+                    return;
+                }
+            }
         }
 
         promptText.enabled = false;

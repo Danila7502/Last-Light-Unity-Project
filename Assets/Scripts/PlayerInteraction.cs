@@ -100,8 +100,10 @@ public class PlayerInteraction : MonoBehaviour
             collider.GetComponentInParent<CrateLid>() != null ||
             collider.GetComponentInParent<DoorController>() != null ||
             collider.GetComponentInParent<Nail>() != null ||
-            collider.GetComponentInParent<VHSTape>() != null || 
+            collider.GetComponentInParent<VHSTape>() != null ||
             collider.GetComponentInParent<Guitar>() != null ||
+            collider.GetComponentInParent<StoveFireManager>() != null ||
+            collider.GetComponentInParent<ThoughtTrigger>() != null ||
             collider.GetComponentInParent<SoundInteractable>() != null;
     }
 
@@ -117,6 +119,8 @@ public class PlayerInteraction : MonoBehaviour
         bool hasHit = RaycastTarget(ray, range, out RaycastHit hit);
 
         Nail nailHit = hasHit ? hit.collider.GetComponentInParent<Nail>() : null;
+        StoveFireManager stoveHit = hasHit ? hit.collider.GetComponentInParent<StoveFireManager>() : null;
+
 #if ENABLE_INPUT_SYSTEM
         var interactKey = Keyboard.current?.eKey;
         bool pressed = interactKey?.wasPressedThisFrame ?? Input.GetKeyDown(KeyCode.E);
@@ -139,11 +143,36 @@ public class PlayerInteraction : MonoBehaviour
                     currentNail.PlayPryingSound();
                 }
             }
+            else if (stoveHit != null)
+            {
+                stoveHit.OnInteract();
+            }
             else if (hasHit)
             {
                 HandleInstantInteraction(hit);
             }
         }
+
+        // === ЛОГИКА УДЕРЖАНИЯ ДЛЯ ПЕЧИ (ПЕРЕД return!) ===
+        if (stoveHit != null && stoveHit.GetLightingProgress() > 0f)
+        {
+            if (!held)
+            {
+                stoveHit.CancelLighting();
+            }
+            else
+            {
+                stoveHit.UpdateLighting(Time.deltaTime);
+            }
+
+            if (holdProgressImage != null)
+            {
+                holdProgressImage.gameObject.SetActive(true);
+                holdProgressImage.fillAmount = stoveHit.GetLightingProgress();
+            }
+            return; // Прерываем, чтобы не сбрасывать прогресс-бар
+        }
+        // =================================================
 
         if (!holding)
         {
@@ -172,7 +201,6 @@ public class PlayerInteraction : MonoBehaviour
             ResetHold();
             nail.Pull();
         }
-        // 2. УДАЛЕНО: отсюда был убран ошибочный блок проверки кассеты, который вызывал Unreachable code
     }
 
     void ResetHold()
@@ -182,7 +210,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             crowbar.StopPrying();
         }
-        
+
         if (currentNail != null)
         {
             currentNail.StopPryingSound();
@@ -214,20 +242,19 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         DoorController door = hit.collider.GetComponentInParent<DoorController>();
-        if (door != null) 
-        { 
-            door.Interact(); 
-            return; 
+        if (door != null)
+        {
+            door.Interact();
+            return;
         }
 
         Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
-        if (interactable != null) 
-        { 
-            interactable.OnInteract(); 
-            return; 
+        if (interactable != null)
+        {
+            interactable.OnInteract();
+            return;
         }
 
-        // === 3. НОВОЕ: Проверка на Видеокассету добавлена в правильное место ===
         VHSTape vhsTape = hit.collider.GetComponentInParent<VHSTape>();
         if (vhsTape != null)
         {
@@ -235,14 +262,20 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        // === Проверка на Гитару ===
         Guitar guitar = hit.collider.GetComponentInParent<Guitar>();
         if (guitar != null)
         {
             guitar.OnInteract();
             return;
         }
-        // === Проверка на SoundInteractable ===
+
+        ThoughtTrigger thoughtTrigger = hit.collider.GetComponentInParent<ThoughtTrigger>();
+        if (thoughtTrigger != null)
+        {
+            thoughtTrigger.OnInteract();
+            return;
+        }
+
         SoundInteractable soundObj = hit.collider.GetComponentInParent<SoundInteractable>();
         if (soundObj != null)
         {

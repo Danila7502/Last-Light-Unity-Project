@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections; // <-- ДОБАВЛЕНО: необходимо для IEnumerator и WaitForSeconds
 
 public class DoorController : MonoBehaviour
 {
@@ -39,6 +40,7 @@ public class DoorController : MonoBehaviour
 
     [Tooltip("Фонарик игрока (чтобы сломать его при блэкауте)")]
     public FlashlightManager playerFlashlight;
+
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip openSound;      // Скрип петель / толчок двери
@@ -90,11 +92,12 @@ public class DoorController : MonoBehaviour
                 lighthouseBeam.SetLit(false);
             }
 
-            // 4. "Ломаем" фонарик игрока
-            if (playerFlashlight != null)
-            {
-                playerFlashlight.SetBroken(true);
-            }
+            // 4. Выключаем телевизор
+            GeneratorPowerEffects tvEffects = FindFirstObjectByType<GeneratorPowerEffects>();
+            if (tvEffects != null) tvEffects.TurnOffTV();
+
+            // 5. "Ломаем" фонарик игрока
+            if (playerFlashlight != null) playerFlashlight.SetBroken(true);
         }
         // ==========================================================
 
@@ -109,6 +112,7 @@ public class DoorController : MonoBehaviour
                 if (isLighthouseDoor)
                 {
                     ThoughtsManager.TriggerThought("door_lighthouse_locked");
+                    StartCoroutine(TriggerStoveThoughtAfterDelay(20f));
                 }
                 else
                 {
@@ -192,6 +196,21 @@ public class DoorController : MonoBehaviour
         if (!string.IsNullOrEmpty(thoughtId))
         {
             ThoughtsManager.TriggerThought(thoughtId);
+        }
+    }
+
+    private IEnumerator TriggerStoveThoughtAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        ThoughtsManager.TriggerThought("stove_thought");
+        
+        // Активируем последовательность с печью (разблокирует предметы и взаимодействие)
+        StoveFireManager.ActivateSequence();
+        
+        StoveFireManager stoveManager = FindFirstObjectByType<StoveFireManager>();
+        if (stoveManager != null)
+        {
+            stoveManager.EnablePickupItems();
         }
     }
 }
