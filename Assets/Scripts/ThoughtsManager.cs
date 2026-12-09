@@ -102,7 +102,7 @@ public class ThoughtsManager : MonoBehaviour
         allThoughts.Add(new Thought
         {
             id = "first_note_david",
-            text = "Дэвид... я должен найти его...",
+            text = "Дэвид... Я должен найти его... Но сперва нужно починить свет...",
             typeSpeed = 0.06f,
             displayTime = 4f,
             fadeInTime = 0.5f,

@@ -4442,7 +4442,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 317476450}
-  - component: {fileID: 317476449}
+  - component: {fileID: 317476451}
   m_Layer: 0
   m_Name: "\u041B\u0443\u0447 \u043C\u0430\u044F\u043A\u0430"
   m_TagString: Untagged
@@ -4450,25 +4450,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &317476449
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 317476448}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fce65dc42bb1f124faa7c0e2e0f57b1e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  startsOn: 1
-  beamShader: {fileID: 4800000, guid: 18117b12337edd44594dec14e99a9932, type: 3}
-  lampHead: {fileID: 0}
-  degreesPerSecond: 25
-  reach: 62
-  lightColor: {r: 1, g: 0.91, b: 0.71, a: 1}
-  visibility: 0.19
 --- !u!4 &317476450
 Transform:
   m_ObjectHideFlags: 0
@@ -4484,6 +4465,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &317476451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317476448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce318af992cdda941a30fc0c41ab4995, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startsOn: 1
+  beamShader: {fileID: 4800000, guid: 18117b12337edd44594dec14e99a9932, type: 3}
+  lampHead: {fileID: 1924615182}
+  degreesPerSecond: 20
+  reach: 140
+  lightColor: {r: 1, g: 0.95128715, b: 0.5568628, a: 0.9019608}
+  visibility: 0.2
+  innerSpotAngle: 15
+  outerSpotAngle: 22
+  flickerSpeed: 0.8
+  minFlickerIntensity: 0.1
+  maxFlickerIntensity: 0.3
 --- !u!1 &320498196
 GameObject:
   m_ObjectHideFlags: 0
@@ -27610,6 +27615,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2809823, y: 3.2439916, z: 4.014929}
   m_Center: {x: 0.0017792576, y: 0.19675373, z: -0.052114647}
+--- !u!4 &1924615182 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -2484921068739079471, guid: edae861b6a0a2314b91365f91c6821db, type: 3}
+  m_PrefabInstance: {fileID: 1924615176}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1937253447
 GameObject:
   m_ObjectHideFlags: 0
