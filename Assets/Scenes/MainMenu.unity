@@ -4482,7 +4482,7 @@ MonoBehaviour:
   lampHead: {fileID: 1924615182}
   degreesPerSecond: 20
   reach: 140
-  lightColor: {r: 1, g: 0.95128715, b: 0.5568628, a: 0.9019608}
+  lightColor: {r: 1, g: 0.900916, b: 0.5568628, a: 0.9019608}
   visibility: 0.2
   innerSpotAngle: 15
   outerSpotAngle: 22

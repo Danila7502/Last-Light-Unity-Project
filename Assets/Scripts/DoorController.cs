@@ -24,6 +24,21 @@ public class DoorController : MonoBehaviour
     [Tooltip("Показывали ли мы уже мысль о закрытой двери")]
     private bool hasShownNarrativeLockThought = false;
 
+    [Header("Сюжетные триггеры (Блэкаут)")]
+    [Tooltip("Дверь к лампе маяка, которая захлопнется при попытке открыть эту дверь")]
+    public DoorController lighthouseDoorToLock;
+    
+    [Tooltip("Сработал ли уже триггер выключения света")]
+    private bool hasTriggeredBlackout = false;
+
+    [Tooltip("Является ли эта дверь дверью маяка (для правильного текста)")]
+    public bool isLighthouseDoor = false;
+
+    [Tooltip("Объект луча маяка (чтобы выключить его при блэкауте)")]
+    public LighthouseBeam lighthouseBeam;
+
+    [Tooltip("Фонарик игрока (чтобы сломать его при блэкауте)")]
+    public FlashlightManager playerFlashlight;
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip openSound;      // Скрип петель / толчок двери
@@ -54,22 +69,59 @@ public class DoorController : MonoBehaviour
 
     public void Interact()
     {
+        // === ТРИГГЕР БЛЭКАУТА (срабатывает только для двери дома) ===
+        if (lighthouseDoorToLock != null && isNarrativeLocked && !hasTriggeredBlackout)
+        {
+            hasTriggeredBlackout = true;
+            
+            // 1. Бесшумно закрываем и блокируем дверь маяка
+            lighthouseDoorToLock.SilentLockAndClose();
+            
+            // 2. Полностью выключаем ВЕСЬ свет в сцене
+            LampController[] allLamps = FindObjectsByType<LampController>(FindObjectsSortMode.None);
+            foreach (LampController lamp in allLamps)
+            {
+                if (lamp != null) lamp.SetPower(false);
+            }
+
+            // 3. Выключаем луч маяка
+            if (lighthouseBeam != null)
+            {
+                lighthouseBeam.SetLit(false);
+            }
+
+            // 4. "Ломаем" фонарик игрока
+            if (playerFlashlight != null)
+            {
+                playerFlashlight.SetBroken(true);
+            }
+        }
+        // ==========================================================
+
         if (isLocked)
         {
-            // === НОВОЕ: Проверка на сюжетную блокировку ===
+            // === Проверка на сюжетную блокировку ===
             if (isNarrativeLocked && !hasShownNarrativeLockThought)
             {
-                hasShownNarrativeLockThought = true; // Больше этот текст не покажется
-                ThoughtsManager.TriggerThought("door_locked_narrative");
+                hasShownNarrativeLockThought = true; 
                 
-                // Проигрываем звук запертой двери (опционально, для атмосферы)
+                // Выбираем текст в зависимости от того, какая это дверь
+                if (isLighthouseDoor)
+                {
+                    ThoughtsManager.TriggerThought("door_lighthouse_locked");
+                }
+                else
+                {
+                    ThoughtsManager.TriggerThought("door_locked_narrative");
+                }
+                
                 if (audioSource != null && lockedSound != null)
                     audioSource.PlayOneShot(lockedSound);
                 return;
             }
             // ==============================================
 
-            // Обычная логика ключа (не сработает, т.к. requiredKey = "")
+            // Обычная логика ключа
             if (!string.IsNullOrEmpty(requiredKey) &&
                 Inventory.Instance != null &&
                 Inventory.Instance.HasItem(requiredKey))

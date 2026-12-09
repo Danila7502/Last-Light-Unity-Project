@@ -276,6 +276,12 @@ public class ThoughtsManager : MonoBehaviour
         allThoughts.Add(new Thought { id = "door_toilet", text = "Здесь тоже никого...", typeSpeed = 0.06f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
         allThoughts.Add(new Thought { id = "door_lighthouse", text = "Вот и лампа. Я добрался до нее...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
 
+        allThoughts.Add(new Thought { 
+            id = "door_lighthouse_locked", 
+            text = "Эта дверь тоже закрыта... Ключ не помогает...", 
+            typeSpeed = 0.07f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f 
+        });
+
         // === ГЕНЕРАТОР ===
         allThoughts.Add(new Thought { id = "generator_success", text = "Генератор работает. Теперь нужно зажечь лампу маяка...", typeSpeed = 0.06f, displayTime = 3.5f, fadeInTime = 0.5f, fadeOutTime = 1f });
         allThoughts.Add(new Thought { id = "generator_fail_1", text = "Не заводиться...", typeSpeed = 0.07f, displayTime = 2.5f, fadeInTime = 0.5f, fadeOutTime = 1f, isRepeatable = true });

@@ -35713,6 +35713,10 @@ MonoBehaviour:
   itemName: "\u0424\u043E\u043D\u0430\u0440\u0438\u043A"
   flashlightModelInHand: {fileID: 1796401464}
   flashlightBeam: {fileID: 973294547}
+  isBroken: 0
+  brokenMinIntensity: 0.05
+  brokenMaxIntensity: 0.3
+  flickerSpeed: 12
   audioSource: {fileID: 0}
   clickSound: {fileID: 8300000, guid: ec35ddacc536c8047bc1bc0da0de3750, type: 3}
   isTurnedOn: 0
@@ -41042,6 +41046,10 @@ MonoBehaviour:
   consumeKey: 0
   thoughtId: door_generator
   thoughtDelay: 1
+  lighthouseDoorToLock: {fileID: 0}
+  isLighthouseDoor: 0
+  lighthouseBeam: {fileID: 0}
+  playerFlashlight: {fileID: 0}
   audioSource: {fileID: 0}
   openSound: {fileID: 8300000, guid: 0bc11f01fca4bfd4fbee3deeda958f0c, type: 3}
   lockedSound: {fileID: 8300000, guid: c87ddbd3c27f6364fb620417fff24872, type: 3}
@@ -43372,6 +43380,10 @@ MonoBehaviour:
   consumeKey: 0
   thoughtId: door_lighthouse
   thoughtDelay: 1
+  lighthouseDoorToLock: {fileID: 0}
+  isLighthouseDoor: 1
+  lighthouseBeam: {fileID: 0}
+  playerFlashlight: {fileID: 0}
   audioSource: {fileID: 0}
   openSound: {fileID: 8300000, guid: 0939f16675b57cf418375ce46051ac07, type: 3}
   lockedSound: {fileID: 8300000, guid: c87ddbd3c27f6364fb620417fff24872, type: 3}
@@ -46496,6 +46508,10 @@ MonoBehaviour:
   consumeKey: 0
   thoughtId: door_toilet
   thoughtDelay: 0.7
+  lighthouseDoorToLock: {fileID: 0}
+  isLighthouseDoor: 0
+  lighthouseBeam: {fileID: 0}
+  playerFlashlight: {fileID: 0}
   audioSource: {fileID: 0}
   openSound: {fileID: 8300000, guid: 0bc11f01fca4bfd4fbee3deeda958f0c, type: 3}
   lockedSound: {fileID: 8300000, guid: c87ddbd3c27f6364fb620417fff24872, type: 3}
@@ -48057,6 +48073,10 @@ MonoBehaviour:
   consumeKey: 0
   thoughtId: door_house
   thoughtDelay: 1
+  lighthouseDoorToLock: {fileID: 1110622809}
+  isLighthouseDoor: 0
+  lighthouseBeam: {fileID: 393541062}
+  playerFlashlight: {fileID: 957690352}
   audioSource: {fileID: 0}
   openSound: {fileID: 8300000, guid: 0bc11f01fca4bfd4fbee3deeda958f0c, type: 3}
   lockedSound: {fileID: 8300000, guid: c87ddbd3c27f6364fb620417fff24872, type: 3}

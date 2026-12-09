@@ -11,6 +11,22 @@ public class FlashlightManager : MonoBehaviour
     public GameObject flashlightModelInHand; // Модель фонарика в руке
     public Light flashlightBeam;             // Источник света (Spot Light)
 
+    [Header("Поломка после блэкаута")]
+    [Tooltip("Сломан ли фонарик (мерцает и почти не светит)")]
+    public bool isBroken = false;
+    
+    [Tooltip("Минимальная яркость сломанного фонарика")]
+    public float brokenMinIntensity = 0.05f;
+    
+    [Tooltip("Максимальная яркость сломанного фонарика")]
+    public float brokenMaxIntensity = 0.3f;
+    
+    [Tooltip("Скорость мерцания сломанного фонарика")]
+    public float flickerSpeed = 12f;
+    
+    private float baseIntensity = 1f;
+    private float flickerTime = 0f;
+
     [Header("Звук")]
     public AudioSource audioSource;
     public AudioClip clickSound; // Звук щелчка (один для вкл и выкл)
@@ -19,25 +35,24 @@ public class FlashlightManager : MonoBehaviour
 
     void Start()
     {
-        // Гарантируем, что audioSource назначен
         if (audioSource == null)
         {
             audioSource = GetComponent<AudioSource>();
         }
-        
-        // Настраиваем звук как 2D (чтобы щелчок был слышен четко, как интерфейс/действие игрока)
         audioSource.spatialBlend = 0f; 
 
-        // Изначально выключаем фонарик при старте игры
+        if (flashlightBeam != null)
+        {
+            baseIntensity = flashlightBeam.intensity;
+        }
+
         SetFlashlightState(false);
     }
 
     void Update()
     {
-        // Проверяем, есть ли фонарик в инвентаре
         if (Inventory.Instance != null && Inventory.Instance.HasItem(itemName))
         {
-            // Реагируем на клавишу L только если не открыто меню/инвентарь
             if (!InventoryUI.IsModal && Input.GetKeyDown(KeyCode.L))
             {
                 ToggleFlashlight();
@@ -45,11 +60,37 @@ public class FlashlightManager : MonoBehaviour
         }
         else
         {
-            // Если фонарик забрали/выкинули, а он был включен — выключаем его
             if (isTurnedOn)
             {
                 SetFlashlightState(false);
             }
+        }
+
+        // === ЛОГИКА МЕРЦАНИЯ СЛОМАННОГО ФОНАРИКА ===
+        if (isTurnedOn && isBroken && flashlightBeam != null)
+        {
+            flickerTime += Time.deltaTime * flickerSpeed;
+            float noise = Mathf.PerlinNoise(flickerTime, 0f);
+            
+            // 8% шанс каждый кадр, что фонарик полностью "моргнет" (выключится на долю секунды)
+            if (Random.value < 0.08f)
+            {
+                flashlightBeam.intensity = 0f;
+                if (flashlightModelInHand != null) flashlightModelInHand.SetActive(false);
+            }
+            else
+            {
+                // Иначе светит тускло и неровно
+                float currentIntensity = Mathf.Lerp(brokenMinIntensity, brokenMaxIntensity, noise);
+                flashlightBeam.intensity = currentIntensity;
+                if (flashlightModelInHand != null) flashlightModelInHand.SetActive(true);
+            }
+        }
+        else if (isTurnedOn && !isBroken && flashlightBeam != null)
+        {
+            // Если фонарик вдруг починили (на всякий случай), возвращаем нормальную яркость
+            flashlightBeam.intensity = baseIntensity;
+            if (flashlightModelInHand != null) flashlightModelInHand.SetActive(true);
         }
     }
 
@@ -83,5 +124,13 @@ public class FlashlightManager : MonoBehaviour
     {
         isTurnedOn = false;
         SetFlashlightState(false);
+    }
+
+    /// <summary>
+    /// Переводит фонарик в режим мерцания и слабого света
+    /// </summary>
+    public void SetBroken(bool broken)
+    {
+        isBroken = broken;
     }
 }
