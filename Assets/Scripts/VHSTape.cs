@@ -17,6 +17,13 @@ public class VHSTape : MonoBehaviour
     // Текст, который увидит игрок при наведении
     public string GetPrompt()
     {
+        // Не показываем подсказку, если идёт блэкаут
+        if (DoorController.isBlackoutActive) return "";
+        
+        // Не показываем подсказку, если нет электричества
+        if (targetTV == null || targetTV.generatorRepair == null || !targetTV.generatorRepair.HasPower)
+            return "";
+        
         return "E";
     }
 }

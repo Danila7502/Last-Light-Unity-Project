@@ -57,22 +57,30 @@ public class StoveFireManager : MonoBehaviour
         // Изначально скрываем визуальные элементы
         if (planksModelInStove != null) planksModelInStove.SetActive(false);
         if (fireEffectInStove != null) fireEffectInStove.SetActive(false);
-    }
 
-    void Update()
-    {
-        if (!isSequenceActive || !planksPlaced || isLighting) return;
-
-        // Логика удержания кнопки (вызывается из PlayerInteraction)
-        // Этот метод вызывается externally, но таймер ведем здесь
+        // Отключаем предметы на сцене до блэкаута
+        if (matchesInteractable != null) matchesInteractable.enabled = false;
+        if (kindlingInteractable != null) kindlingInteractable.enabled = false;
+        if (planksInteractable != null) planksInteractable.enabled = false;
     }
 
     public string GetPrompt()
     {
-        if (!isSequenceActive) return ""; // До блэкаута подсказки нет
+        if (!isSequenceActive) return "";
+
+        // Отображаем прогресс розжига
+        if (isLighting)
+        {
+            int progress = Mathf.RoundToInt(GetLightingProgress() * 100f);
+            return $"Разжигаем огонь… {progress}%";
+        }
 
         List<string> missing = new List<string>();
-        if (!HasItem(planksItem)) missing.Add("доски");
+        
+        // Если доски ещё не положены, проверяем их наличие
+        if (!planksPlaced && !HasItem(planksItem)) 
+            missing.Add("доски");
+        
         if (!HasItem(kindlingItem)) missing.Add("розжиг");
         if (!HasItem(matchesItem)) missing.Add("спички");
 
@@ -91,26 +99,45 @@ public class StoveFireManager : MonoBehaviour
 
     public void OnInteract()
     {
+        Debug.Log("StoveFireManager.OnInteract вызван! planksPlaced = " + planksPlaced);
         if (!isSequenceActive) return;
 
         if (!planksPlaced)
         {
-            // ШАГ 1: Кладем дрова
+            // Проверяем наличие досок в инвентаре
+            if (!HasItem(planksItem))
+            {
+                Debug.Log("Доски не найдены в инвентаре!");
+                return;
+            }
+
+            Debug.Log("Пытаемся удалить доски. Есть ли они в инвентаре? " + HasItem(planksItem));
             Inventory.Instance.RemoveItems(planksItem, 1);
+            Debug.Log("Доски удалены. planksModelInStove активен? " + (planksModelInStove != null ? planksModelInStove.activeSelf : "null"));
+            
             if (planksModelInStove != null) planksModelInStove.SetActive(true);
             if (placeWoodSound != null) audioSource.PlayOneShot(placeWoodSound);
-            
             planksPlaced = true;
+            Debug.Log("planksPlaced установлен в true!");
         }
         else
         {
-            // ШАГ 2: Начинаем розжиг (управляется через PlayerInteraction для прогресс-бара)
+            // Проверяем наличие всех предметов перед розжигом
+            if (!HasItem(matchesItem) || !HasItem(kindlingItem))
+            {
+                Debug.Log("Не хватает спичек или розжига для начала розжига!");
+                return;
+            }
+
+            // Начинаем розжиг
             StartLightingProcess();
         }
     }
 
     public void StartLightingProcess()
     {
+        Debug.Log("StartLightingProcess вызван! isLighting = " + isLighting);
+        if (isLighting) return;
         isLighting = true;
         holdTimer = 0f;
         if (matchStrikeLoopSound != null)
@@ -149,6 +176,11 @@ public class StoveFireManager : MonoBehaviour
         return isLighting ? Mathf.Clamp01(holdTimer / holdTime) : 0f;
     }
 
+    public bool IsLighting()
+    {
+        return isLighting;
+    }
+
     private void FinishLighting()
     {
         isLighting = false;
@@ -177,7 +209,6 @@ public class StoveFireManager : MonoBehaviour
         return Inventory.Instance != null && Inventory.Instance.HasItem(item.itemName);
     }
 
-    // Метод, который активирует предметы на сцене, когда приходит время
     public void EnablePickupItems()
     {
         if (matchesInteractable != null) matchesInteractable.enabled = true;

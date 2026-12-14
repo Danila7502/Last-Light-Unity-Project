@@ -35,10 +35,15 @@ public class Interactable : MonoBehaviour
         Inventory.Instance.HasItem(item.itemName);
 
     internal bool IsAvailablePickup => isActiveAndEnabled && isPickup && item != null &&
-        !hasBeenPickedUp && !AlreadyInInventory;
+        !hasBeenPickedUp && !AlreadyInInventory && enabled; // <-- ДОБАВЛЕНО: && enabled
 
     public virtual string GetPrompt()
     {
+        // === НОВОЕ: Не показываем подсказку, если компонент отключён ===
+        if (!enabled)
+            return "";
+        // ================================================================
+
         if (AlreadyInInventory)
             return $"{item.itemName} уже в инвентаре";
         return item != null && !string.IsNullOrWhiteSpace(item.noteText)
@@ -47,6 +52,14 @@ public class Interactable : MonoBehaviour
 
     public virtual void OnInteract()
     {
+        // === НОВАЯ ПРОВЕРКА: Если компонент отключён, ничего не делаем ===
+        if (!enabled)
+        {
+            Debug.Log($"[Interactable] {itemName} отключён — подбор заблокирован");
+            return;
+        }
+        // ================================================================
+
         // 1. МГНОВЕННАЯ БЛОКИРОВКА: если уже подбираем, выходим из метода
         if (hasBeenPickedUp || AlreadyInInventory) return;
 

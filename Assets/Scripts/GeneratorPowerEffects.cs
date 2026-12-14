@@ -11,6 +11,8 @@ public class GeneratorPowerEffects : MonoBehaviour
     private Color32[] pixels;
     private AudioClip staticClip;
     private Renderer screen;
+    private Light screenLight; // Ссылка на лампочку "Свечение экрана"
+
     private Material screenMaterial;
     private Material originalScreenMaterial;
     private System.Random noise;
@@ -49,6 +51,7 @@ public class GeneratorPowerEffects : MonoBehaviour
 
         screen = televisionScreen;
         var lamp = new GameObject("Свечение экрана").AddComponent<Light>();
+        screenLight = lamp;
         lamp.transform.SetParent(screen.transform, false);
         lamp.type = LightType.Point;
         lamp.color = new Color(0.62f, 0.76f, 1f);
@@ -163,14 +166,27 @@ public class GeneratorPowerEffects : MonoBehaviour
     }
 
     /// <summary>
-    /// Полностью выключает телевизор (чёрный экран и тишина) — для блэкаута
+    /// Полностью выключает телевизор (чёрный экран без свечения)
     /// </summary>
     public void TurnOffTV()
     {
         if (screen != null)
         {
-            screen.enabled = false;
+            if (originalScreenMaterial != null)
+            {
+                screen.sharedMaterial = originalScreenMaterial;
+                screen.sharedMaterial.SetColor("_EmissionColor", Color.black);
+                screen.sharedMaterial.DisableKeyword("_EMISSION");
+            }
+            screen.enabled = true;
         }
+        
+        // Отключаем лампочку "Свечение экрана"
+        if (screenLight != null)
+        {
+            screenLight.enabled = false;
+        }
+        
         if (staticAudioSource != null)
         {
             staticAudioSource.mute = true;

@@ -54,6 +54,7 @@ public class DoorController : MonoBehaviour
     private Quaternion openRotation;
     private bool isAnimating = false;
 
+    public static bool isBlackoutActive = false;
     void Start()
     {
         closedRotation = transform.rotation;
@@ -76,6 +77,7 @@ public class DoorController : MonoBehaviour
         {
             hasTriggeredBlackout = true;
             
+            isBlackoutActive = true;
             // 1. Бесшумно закрываем и блокируем дверь маяка
             lighthouseDoorToLock.SilentLockAndClose();
             
@@ -112,7 +114,7 @@ public class DoorController : MonoBehaviour
                 if (isLighthouseDoor)
                 {
                     ThoughtsManager.TriggerThought("door_lighthouse_locked");
-                    StartCoroutine(TriggerStoveThoughtAfterDelay(20f));
+                    StartCoroutine(TriggerStoveThoughtAfterDelay(10f));
                 }
                 else
                 {

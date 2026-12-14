@@ -33,23 +33,20 @@ public class TVVideoPlayer : MonoBehaviour
     {
         if (isPlaying) return;
         
-        // ПРОВЕРКА: Есть ли электричество?
-        if (generatorRepair == null || !generatorRepair.HasPower)
+        // ПРОВЕРКА: Есть ли электричество И нет ли блэкаута?
+        if (generatorRepair == null || !generatorRepair.HasPower || DoorController.isBlackoutActive)
         {
-            Debug.Log("Нет электричества. Кассета не воспроизведется.");
-            // Опционально: здесь можно вызвать ThoughtsManager.TriggerThought("no_power");
+            Debug.Log("Нет электричества или блэкаут. Кассета не воспроизведется.");
             return;
         }
 
         isPlaying = true;
 
-        // 1. Переключаем материал экрана на видео
         if (tvScreenRenderer != null && videoMaterial != null)
         {
             tvScreenRenderer.sharedMaterial = videoMaterial;
         }
 
-        // 2. Запускаем видео
         videoPlayer.Play();
     }
 

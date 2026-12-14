@@ -94,7 +94,12 @@ public class PlayerInteraction : MonoBehaviour
 
     private static bool HasInteraction(Collider collider)
     {
-        return collider.GetComponentInParent<Interactable>() != null ||
+        // Проверяем Interactable отдельно — если компонент отключён, предмет недоступен
+        Interactable interactable = collider.GetComponentInParent<Interactable>();
+        if (interactable != null && !interactable.enabled)
+            return false;
+
+        return interactable != null ||
             collider.GetComponentInParent<GeneratorWires>() != null ||
             collider.GetComponentInParent<KeypadController>() != null ||
             collider.GetComponentInParent<CrateLid>() != null ||
@@ -154,7 +159,7 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         // === ЛОГИКА УДЕРЖАНИЯ ДЛЯ ПЕЧИ (ПЕРЕД return!) ===
-        if (stoveHit != null && stoveHit.GetLightingProgress() > 0f)
+        if (stoveHit != null && stoveHit.IsLighting())
         {
             if (!held)
             {
@@ -172,6 +177,7 @@ public class PlayerInteraction : MonoBehaviour
             }
             return; // Прерываем, чтобы не сбрасывать прогресс-бар
         }
+        // =================================================
         // =================================================
 
         if (!holding)
