@@ -297,6 +297,7 @@ public sealed class MainMenu : MonoBehaviour
         GUILayout.Label("Пробел — Прыгнуть", body);
         GUILayout.Label("L — Фонарь", body);
         GUILayout.Label("J — Взять/убрать лом", body);
+        GUILayout.Label("H — Молот, ЛКМ — удар", body);
         GUILayout.Label("Esc — Меню паузы", body);
 
         GUILayout.Space(20f);

@@ -96,6 +96,7 @@ public class FlashlightManager : MonoBehaviour
 
     private void ToggleFlashlight()
     {
+        if (!isTurnedOn) GetComponent<HammerManager>()?.Stow();
         isTurnedOn = !isTurnedOn;
         SetFlashlightState(isTurnedOn);
 

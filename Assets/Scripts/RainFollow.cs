@@ -13,6 +13,22 @@ public class RainFollow : MonoBehaviour
 
     [SerializeField] private Shelter[] shelters;
     private BoxCollider[] shelterVolumes;
+    [SerializeField] private AudioSource[] rainAmbience = new AudioSource[0];
+    private ParticleSystem[] drops;
+    private float[] rates, volumes;
+
+    public void SetDawnProgress(float progress)
+    {
+        float density = Mathf.Lerp(1f, .75f, progress);
+        for (int i = 0; i < drops.Length; i++)
+        {
+            if (!drops[i]) continue;
+            var emission = drops[i].emission;
+            emission.rateOverTimeMultiplier = rates[i] * density;
+        }
+        for (int i = 0; i < rainAmbience.Length; i++)
+            if (rainAmbience[i]) rainAmbience[i].volume = volumes[i] * Mathf.Lerp(1f, .85f, progress);
+    }
 
     [Header("Target")]
     public Transform player;
@@ -26,6 +42,9 @@ public class RainFollow : MonoBehaviour
 
     private void Awake()
     {
+        drops = GetComponentsInChildren<ParticleSystem>(true);
+        rates = System.Array.ConvertAll(drops, p => p.emission.rateOverTimeMultiplier);
+        volumes = System.Array.ConvertAll(rainAmbience, s => s ? s.volume : 0f);
         if (shelters == null || shelters.Length == 0)
             return;
 
@@ -45,7 +64,7 @@ public class RainFollow : MonoBehaviour
             shelterVolumes[i] = volume;
         }
 
-        foreach (ParticleSystem system in GetComponentsInChildren<ParticleSystem>(true))
+        foreach (ParticleSystem system in drops)
         {
             var trigger = system.trigger;
             for (int i = trigger.colliderCount - 1; i >= 0; i--)

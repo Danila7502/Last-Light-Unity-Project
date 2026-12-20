@@ -20,6 +20,11 @@ public sealed class LighthouseBeam : MonoBehaviour
     private GameObject beam;
     private GameObject backBeam;
     private Light lantern;
+    private Light spot, backSpot;
+    private float fadeRemaining;
+    public bool IsFading => fadeRemaining > 0;
+    internal Vector3 LanternCenter => rotor.position;
+    private const float FadeDuration = 1.8f;
     private Mesh doubleCone;
     private Material fogMaterial;
 
@@ -43,7 +48,7 @@ public sealed class LighthouseBeam : MonoBehaviour
         beam.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
 
         // 1. ПЕРЕДНИЙ прожектор
-        var spot = beam.AddComponent<Light>();
+        spot = beam.AddComponent<Light>();
         spot.type = LightType.Spot;
         spot.color = lightColor;
         spot.intensity = 25f;
@@ -56,7 +61,7 @@ public sealed class LighthouseBeam : MonoBehaviour
         backBeam = new GameObject("Задний луч");
         backBeam.transform.SetParent(beam.transform, false);
         backBeam.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        var backSpot = backBeam.AddComponent<Light>();
+        backSpot = backBeam.AddComponent<Light>();
         backSpot.type = LightType.Spot;
         backSpot.color = lightColor;
         backSpot.intensity = 25f;
@@ -76,10 +81,10 @@ public sealed class LighthouseBeam : MonoBehaviour
         if (beamShader != null)
         {
             // Автоматически рассчитываем ширину меша на основе угла
-            doubleCone = CreateDoubleCone(reach, outerSpotAngle);
+            doubleCone = LighthouseBeamGeometry.CreateDoubleCone(reach, outerSpotAngle);
             fogMaterial = new Material(beamShader);
             fogMaterial.SetColor("_Tint", lightColor);
-            fogMaterial.SetFloat("_Strength", visibility);
+            fogMaterial.SetFloat("_Strength", LighthouseBeamGeometry.LayerStrength(visibility));
             beam.AddComponent<MeshFilter>().sharedMesh = doubleCone;
             var fog = beam.AddComponent<MeshRenderer>();
             fog.sharedMaterial = fogMaterial;
@@ -92,47 +97,87 @@ public sealed class LighthouseBeam : MonoBehaviour
 
     public void SetLit(bool lit)
     {
+        fadeRemaining = 0;
+        rotationScale = 1;
+        SetBrightness(lit ? 1f : 0f);
         beam.SetActive(lit);
         lantern.enabled = lit;
     }
 
-    private void Update()
+    float rotationScale = 1;
+    public void Drive(float power)
     {
-        if (beam.activeSelf)
-            rotor.Rotate(Vector3.up, degreesPerSecond * Time.deltaTime, Space.Self);
+        fadeRemaining = 0;
+        if (!beam.activeSelf) SetLit(true);
+        rotationScale = Mathf.Clamp01(power * power);
+        SetBrightness(rotationScale * (.88f + .12f * Mathf.PerlinNoise(Time.time * 14, 3)));
     }
 
-    // === НОВОЕ: Меш с автоматическим расчётом ширины ===
-    private static Mesh CreateDoubleCone(float length, float angleDegrees)
+    public void FadeOut() => fadeRemaining = FadeDuration;
+
+    private void SetBrightness(float fraction)
     {
-        const int sides = 24;
+        spot.intensity = backSpot.intensity = 25f * fraction;
+        lantern.intensity = 4f * fraction;
+        if (fogMaterial) fogMaterial.SetFloat("_Strength", LighthouseBeamGeometry.LayerStrength(visibility) * fraction);
+    }
+
+    private void Update()
+    {
+        if (fadeRemaining > 0)
+        {
+            fadeRemaining -= Time.deltaTime;
+            if (fadeRemaining <= 0) SetLit(false);
+            else SetBrightness(Mathf.SmoothStep(0, 1, fadeRemaining / FadeDuration));
+        }
+        if (beam.activeSelf)
+            rotor.Rotate(Vector3.up, degreesPerSecond * rotationScale * Time.deltaTime, Space.Self);
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(doubleCone);
+        Destroy(fogMaterial);
+    }
+}
+
+
+internal static class LighthouseBeamGeometry
+{
+    private const int BeamLayers = 8;
+    // Preserve the combined brightness of the original three additive layers.
+    internal static float LayerStrength(float visibility) => visibility * 3f / BeamLayers;
+
+    internal static Mesh CreateDoubleCone(float length, float angleDegrees)
+    {
+        const int sides = 96;
         var vertices = new List<Vector3>();
+        var normals = new List<Vector3>();
         var uvs = new List<Vector2>();
         var triangles = new List<int>();
         
-        // Рассчитываем радиус конуса на основе угла
-        // radius = length * tan(angle / 2)
         float halfAngleRad = (angleDegrees * 0.5f) * Mathf.Deg2Rad;
         float maxRadius = length * Mathf.Tan(halfAngleRad);
-        
-        // Создаём 3 слоя: внутренний (30%), средний (65%), внешний (100%)
-        float[] radiusMultipliers = { 0.3f, 0.65f, 1.0f };
-        
-        foreach (float multiplier in radiusMultipliers)
+        for (int layer = 0; layer < BeamLayers; layer++)
         {
+            float multiplier = Mathf.Lerp(.3f, 1f, layer / (BeamLayers - 1f));
             int start = vertices.Count;
             float currentRadius = maxRadius * multiplier;
+            float slope = (currentRadius - .2f) / (length - .5f);
             
             for (int i = 0; i < sides; i++)
             {
                 float angle = i * Mathf.PI * 2f / sides;
                 var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                var front = (direction - Vector3.forward * slope).normalized;
+                var back = (direction + Vector3.forward * slope).normalized;
+                normals.Add(front);
+                normals.Add(front);
+                normals.Add(back);
+                normals.Add(back);
                 
-                // ПЕРЕДНЯЯ часть (+Z)
                 vertices.Add(0.2f * direction + Vector3.forward * 0.5f);
                 vertices.Add(currentRadius * direction + Vector3.forward * length);
-                
-                // ЗАДНЯЯ часть (-Z)
                 vertices.Add(0.2f * direction - Vector3.forward * 0.5f);
                 vertices.Add(currentRadius * direction - Vector3.forward * length);
 
@@ -147,7 +192,6 @@ public sealed class LighthouseBeam : MonoBehaviour
                 int current = start + i * 4;
                 int next = start + ((i + 1) % sides) * 4;
 
-                // ПЕРЕДНЯЯ часть
                 triangles.Add(current);
                 triangles.Add(next);
                 triangles.Add(current + 1);
@@ -155,7 +199,6 @@ public sealed class LighthouseBeam : MonoBehaviour
                 triangles.Add(next + 1);
                 triangles.Add(current + 1);
 
-                // ЗАДНЯЯ часть
                 triangles.Add(current + 2);
                 triangles.Add(current + 3);
                 triangles.Add(next + 3);
@@ -169,13 +212,7 @@ public sealed class LighthouseBeam : MonoBehaviour
         mesh.SetVertices(vertices);
         mesh.SetUVs(0, uvs);
         mesh.SetTriangles(triangles, 0);
-        mesh.RecalculateNormals();
+        mesh.SetNormals(normals);
         return mesh;
-    }
-
-    private void OnDestroy()
-    {
-        Destroy(doubleCone);
-        Destroy(fogMaterial);
     }
 }

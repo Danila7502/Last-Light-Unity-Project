@@ -45,6 +45,17 @@ public class InventoryUI : MonoBehaviour
     private PlayerMovement movement;
     private PlayerMovement pausedMovement;
     private Item reading;
+    [SerializeField, Range(0,1)] float noteVoiceVolume = .9f;
+    private AudioSource narration, fadingNarration;
+    private bool narrationStarted;
+    private GUIStyle noteBody, cornerHint, objectiveStyle;
+    private readonly HashSet<string> readNotes = new HashSet<string>();
+    private GeneratorRepair generator;
+    private LighthouseLeverPuzzle lighthouse;
+    private DoorController garageDoor, lampDoor;
+    private HammerManager hammerManager;
+    private ExitLockPuzzle exitPuzzle;
+    private EndingSequence ending;
     private bool isReadingFromInventory = false;
     private string pendingThoughtOnClose = null;
     private bool showingBag;
@@ -68,7 +79,7 @@ public class InventoryUI : MonoBehaviour
     private GUIStyle menuButton;
     private GUIStyle controlsText;
 
-    public static bool IsModal => instance != null &&
+    public static bool IsModal => EndingSequence.Running || ExitLockPuzzle.Active || instance != null &&
         (instance.showingBag || instance.reading != null ||
          instance.currentAchievement != null || instance.showingPauseMenu ||
          instance.showingSettings || instance.showingControls);
@@ -93,6 +104,8 @@ public class InventoryUI : MonoBehaviour
         uiSfxSource = gameObject.AddComponent<AudioSource>();
         uiSfxSource.playOnAwake = false;
         uiSfxSource.spatialBlend = 0f;
+        narration = CreateNarrationSource();
+        fadingNarration = CreateNarrationSource();
 
         Inventory.OnAchievementUnlocked += ShowAchievement;
     }
@@ -105,6 +118,83 @@ public class InventoryUI : MonoBehaviour
     private void Start()
     {
         movement = FindFirstObjectByType<PlayerMovement>();
+        generator = FindFirstObjectByType<GeneratorRepair>();
+        lighthouse = FindFirstObjectByType<LighthouseLeverPuzzle>();
+        hammerManager = FindFirstObjectByType<HammerManager>();
+        exitPuzzle = FindFirstObjectByType<ExitLockPuzzle>();
+        ending = FindFirstObjectByType<EndingSequence>();
+        foreach (var door in FindObjectsByType<DoorController>(FindObjectsSortMode.None))
+        {
+            if (door.isLighthouseDoor) lampDoor = door;
+            if (door.thoughtId == "door_generator") garageDoor = door;
+        }
+    }
+
+    private AudioSource CreateNarrationSource()
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.priority = 32;
+        return source;
+    }
+
+    private void PlayNote(AudioClip clip)
+    {
+        FadeNote();
+        if (!clip) return;
+        narration.clip = clip;
+        narration.volume = noteVoiceVolume;
+        narration.Play();
+        narrationStarted = narration.isPlaying;
+    }
+
+    private void FadeNote()
+    {
+        narrationStarted = false;
+        if (!narration.clip) return;
+        fadingNarration.Stop();
+        fadingNarration.clip = null;
+        (narration, fadingNarration) = (fadingNarration, narration);
+    }
+
+    private string CurrentObjective()
+    {
+        var bag = Inventory.Instance;
+        if (ending && ending.DavidVisible)
+            return ending.DavidFound ? "Прочесть записку" : "Найти Дэвида";
+        if (exitPuzzle && exitPuzzle.Available)
+        {
+            if (!exitPuzzle.NeedsPicks) return "Найти Дэвида";
+            return exitPuzzle.HasPicks ? "Открыть входную дверь" : "Найти отмычки";
+        }
+        if (DoorController.isBlackoutActive)
+        {
+            if (lampDoor && lampDoor.SealedForManualDrive) return "Вернуть свет";
+            if (hammerManager && hammerManager.FireLit)
+            {
+                if (hammerManager.HasHammer)
+                    return lampDoor && lampDoor.EnteredAfterBreach ? "Включить лампу маяка" : "Вернуться к лампе";
+                return hammerManager.PickupReady ? "Найти молот" : "Вернуться к лампе";
+            }
+            return StoveFireManager.isSequenceActive ? "Растопить печь" : "Вернуться к лампе";
+        }
+        if (lighthouse && lighthouse.Solved) return "Найти Дэвида";
+        if (generator && generator.IsRunning)
+            return bag.HasItem("Ключ от маяка") || (lampDoor && !lampDoor.isLocked)
+                ? "Включить лампу маяка" : "Найти ключ от двери к лампе";
+
+        bool garageOpen = garageDoor && !garageDoor.isLocked;
+        bool garageAccess = garageOpen || bag.HasItem("Ключ от гаража");
+        bool part = generator && (generator.HasPart || generator.PartInstalled);
+        bool crowbarFound = bag.HasItem("Лом");
+        if (part && garageAccess) return "Починить генератор";
+        if (part || (!garageAccess && readNotes.Contains("Note5"))) return "Найти ключ от генератора";
+        if (crowbarFound) return "Найти деталь от генератора";
+        if (readNotes.Contains("Note4")) return "Найти лом";
+        if (readNotes.Contains("Note3") || garageOpen) return "Найти деталь от генератора";
+        if (garageAccess) return "Осмотреть генератор";
+        return readNotes.Contains("Note1") ? "Осмотреть дом" : "Найти Дэвида";
     }
 
     private void ShowAchievement(string text)
@@ -148,7 +238,9 @@ public class InventoryUI : MonoBehaviour
             : null;
             
         instance.PausePlayer();
+        instance.noteScroll = Vector2.zero;
         instance.reading = note;
+        instance.PlayNote(note.noteVoice);
     }
 
     private void OpenPauseMenu()
@@ -199,9 +291,39 @@ public class InventoryUI : MonoBehaviour
 
     private void Update()
     {
-        if (IsRepairing)
+        // Continue the fade even when the final cutscene has taken over input.
+        if (fadingNarration.clip)
+        {
+            fadingNarration.volume = Mathf.MoveTowards(fadingNarration.volume, 0f,
+                Time.unscaledDeltaTime * Mathf.Max(.01f,noteVoiceVolume) / .2f);
+            if (fadingNarration.volume <= 0f)
+            {
+                fadingNarration.Stop();
+                fadingNarration.clip = null;
+            }
+        }
+        if (EndingSequence.Running || ExitLockPuzzle.Active || ExitLockPuzzle.ClosedFrame == Time.frameCount ||
+            IsRepairing || KeypadController.IsPanelOpen || KeypadController.ClosedFrame == Time.frameCount ||
+            GeneratorWires.ClosedFrame == Time.frameCount)
             return;
 
+        if (reading && narration.clip && currentAchievement == null)
+        {
+            if (narration.isPlaying) narrationStarted = true;
+            else if (narrationStarted && !AudioListener.pause && Application.isFocused)
+            {
+                GoBack();
+                return;
+            }
+        }
+        if (reading && currentAchievement == null && (Input.GetKeyDown(KeyCode.Escape) ||
+            Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            showingBag = false;
+            PlayBagClickSound();
+            GoBack();
+            return;
+        }
         if (currentAchievement != null && Input.GetKeyDown(KeyCode.Escape))
         {
             CloseAchievement();
@@ -285,6 +407,12 @@ public class InventoryUI : MonoBehaviour
     private void GoBack()
     {
         bool wasOpen = reading != null || showingBag;
+        Item closedNote = reading;
+        if (closedNote)
+        {
+            readNotes.Add(closedNote.name);
+            FadeNote();
+        }
         
         // Сохраняем ID мысли перед тем, как обнулить reading
         string thoughtToTrigger = pendingThoughtOnClose;
@@ -306,8 +434,8 @@ public class InventoryUI : MonoBehaviour
             ThoughtsManager.TriggerThought(thoughtToTrigger);
         }
 
-        if (!IsModal)
-            ReleasePlayer();
+        if (closedNote && EndingSequence.NoteClosed(closedNote)) return;
+        if (!IsModal) ReleasePlayer();
     }
 
     private void ReleasePlayer()
@@ -323,6 +451,8 @@ public class InventoryUI : MonoBehaviour
     private void OnDisable()
     {
         if (instance != this) return;
+        if (narration) narration.Stop();
+        if (fadingNarration) fadingNarration.Stop();
         reading = null;
         showingBag = false;
         showingPauseMenu = false;
@@ -335,7 +465,7 @@ public class InventoryUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Inventory.Instance == null || IsRepairing)
+        if (Inventory.Instance == null || IsRepairing || ExitLockPuzzle.Active || EndingSequence.Running)
             return;
 
         if (title == null)
@@ -393,12 +523,18 @@ public class InventoryUI : MonoBehaviour
                     : "Чтобы взять лом в руку, нажмите J";
 
                 GUI.Label(new Rect(20f, hintY, 400f, 30f), crowbarText, hint);
+                hintY += 30f;
+            }
+            if (crowbar && crowbar.TryGetComponent(out HammerManager hammer) && hammer.HasHammer)
+            {
+                GUI.Label(new Rect(20f, hintY, 400f, 30f), hammer.EquipHint, hint);
             }
         }
 
         if (!IsModal)
         {
-            GUI.Label(new Rect(width - 220f, 20f, 200f, 30f), "Меню — Esc", hint);
+            GUI.Label(new Rect(width - 220f, 5f, 206f, 22f), "Esc — меню", cornerHint);
+            GUI.Label(new Rect(width - 374f, 28f, 360f, 24f), CurrentObjective(), objectiveStyle);
         }
 
         GUI.matrix = previous;
@@ -465,6 +601,7 @@ public class InventoryUI : MonoBehaviour
             "Пробел — Прыгнуть\n" +
             "L — Фонарь\n" +
             "J — Взять/убрать лом\n" +
+            "H — Молот, ЛКМ — удар\n" +
             "Esc — Меню паузы";
 
         GUI.Label(new Rect(panel.x + 30f, panel.y + 80f, panel.width - 60f, 220f), controlsTextStr, controlsText);
@@ -507,6 +644,7 @@ public class InventoryUI : MonoBehaviour
 
     private void ExitToMainMenu()
     {
+        ThoughtsManager.ResetAllThoughts();
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
     }
@@ -650,8 +788,8 @@ public class InventoryUI : MonoBehaviour
 
     private void DrawNote(float width, float height)
     {
-        float panelW = 480f;
-        float panelH = 380f;
+        float panelW = Mathf.Min(width - 32f, 550f);
+        float panelH = Mathf.Min(height - 32f, 435f);
         var panel = new Rect((width - panelW) / 2f, (height - panelH) / 2f, panelW, panelH);
         Frame(panel);
 
@@ -661,11 +799,12 @@ public class InventoryUI : MonoBehaviour
         float contentHeight = panelH - 130f;
         var scrollViewArea = new Rect(panel.x + 24f, contentTop, panelW - 48f, contentHeight);
 
-        float estimatedTextHeight = Mathf.Max(contentHeight, reading.noteText.Length * 0.6f);
+        float estimatedTextHeight = Mathf.Max(contentHeight,
+            noteBody.CalcHeight(new GUIContent(reading.noteText), scrollViewArea.width - 18f) + 10f);
         var contentArea = new Rect(0f, 0f, scrollViewArea.width - 18f, estimatedTextHeight);
 
         noteScroll = GUI.BeginScrollView(scrollViewArea, noteScroll, contentArea);
-        GUI.Label(new Rect(0f, 0f, contentArea.width, contentArea.height), reading.noteText, body);
+        GUI.Label(new Rect(0f, 0f, contentArea.width, contentArea.height), reading.noteText, noteBody);
         GUI.EndScrollView();
 
         if (GUI.Button(new Rect(panel.xMax - 128f, panel.yMax - 48f, 104f, 28f), "Закрыть"))
@@ -812,6 +951,9 @@ public class InventoryUI : MonoBehaviour
         title = MakeStyle(21, FontStyle.Bold, new Color32(237, 227, 202, 255));
         hint = MakeStyle(14, FontStyle.Normal, new Color32(187, 188, 169, 255));
         body = MakeStyle(17, FontStyle.Normal, new Color32(234, 228, 211, 255));
+        noteBody = new GUIStyle(body) { fontSize = 16 };
+        cornerHint = new GUIStyle(hint) { alignment = TextAnchor.MiddleRight };
+        objectiveStyle = new GUIStyle(noteBody) { alignment = TextAnchor.MiddleRight };
         caption = MakeStyle(12, FontStyle.Normal, new Color32(229, 229, 209, 255));
         caption.alignment = TextAnchor.MiddleCenter;
 

@@ -22,6 +22,15 @@ public class PlayerInteraction : MonoBehaviour
 
     private GeneratorWires activeWires;
     private CrowbarManager crowbar;
+    private StoveFireManager lightingStove;
+
+    void OnGUI()
+    {
+        if (InventoryUI.IsModal || KeypadController.IsPanelOpen) return;
+        if (holding && currentNail) HammerManager.DrawProgress(GetPryProgress(currentNail), null, .68f, .065f);
+        else if (lightingStove && lightingStove.IsLighting())
+            HammerManager.DrawProgress(lightingStove.GetLightingProgress(), null, .8f, .055f);
+    }
 
     private void Awake() => crowbar = GetComponent<CrowbarManager>();
 
@@ -34,6 +43,7 @@ public class PlayerInteraction : MonoBehaviour
         if (found)
         {
             GeneratorWires.ResolveInteraction(ray, range, ref hit);
+            EndingSequence.ResolveLetter(ray, range, ref hit);
 
             if (hit.collider.GetComponentInParent<Nail>() == null &&
                 hit.collider.GetComponentInParent<BoardedDoor>() is BoardedDoor door &&
@@ -125,6 +135,9 @@ public class PlayerInteraction : MonoBehaviour
 
         Nail nailHit = hasHit ? hit.collider.GetComponentInParent<Nail>() : null;
         StoveFireManager stoveHit = hasHit ? hit.collider.GetComponentInParent<StoveFireManager>() : null;
+        if (lightingStove && lightingStove != stoveHit && lightingStove.IsLighting())
+            lightingStove.CancelLighting();
+        lightingStove = stoveHit;
 
 #if ENABLE_INPUT_SYSTEM
         var interactKey = Keyboard.current?.eKey;

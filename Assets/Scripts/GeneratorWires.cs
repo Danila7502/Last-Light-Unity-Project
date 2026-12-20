@@ -37,8 +37,8 @@ public class GeneratorWires : MonoBehaviour
         new Color32(171, 149, 70, 255),
         new Color32(87, 149, 157, 255)
     };
-    private const int WireSides = 6;
-    private const int WireSections = 9;
+    private const int WireSides = 14;
+    private const int WireSections = 32;
     private static readonly int[] WireTriangles = MakeWireTriangles();
 
     private readonly Vector3[] upper = new Vector3[WireColors.Length];
@@ -67,6 +67,7 @@ public class GeneratorWires : MonoBehaviour
     private string feedback;
 
     public bool IsOpen => repairCamera != null;
+    public static int ClosedFrame { get; private set; } = -1;
     public bool IsComplete => connectedCount == WireColors.Length;
     public int RequiredWiresCount => requiredWiresCount;
     public Item RequiredWiresItem => requiredWires;
@@ -116,7 +117,7 @@ public class GeneratorWires : MonoBehaviour
         panelWidth = Vector3.Distance(upper[0], upper[upper.Length - 1]);
         panelHeight = Vector3.Dot(upper[0] - lower[4], up);
         center = (upper[0] + upper[upper.Length - 1] + lower[4] + lower[3]) * 0.25f;
-        wireRadius = panelHeight * 0.008f;
+        wireRadius = panelHeight * 0.0095f;
 
         // Place the wire ends at the inward tips of the two rows of terminals.
         for (int i = 0; i < wires.Length; i++)
@@ -299,7 +300,8 @@ public class GeneratorWires : MonoBehaviour
         float frame = Mathf.Max(panelHeight, panelWidth / repairCamera.aspect);
         float distance = Mathf.Max(frame * 0.8f / Mathf.Tan(halfFov),
             repairCamera.nearClipPlane + panelHeight * 0.2f);
-        repairCamera.transform.SetPositionAndRotation(center + outward * distance, panelView);
+        repairCamera.transform.SetPositionAndRotation(
+            center - up * (panelHeight * .055f) + outward * (distance * 1.075f), panelView);
     }
 
     private void Update()
@@ -307,7 +309,8 @@ public class GeneratorWires : MonoBehaviour
         if (!IsOpen)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1) ||
+            (IsComplete && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))))
         {
             Close();
             return;
@@ -433,7 +436,7 @@ public class GeneratorWires : MonoBehaviour
 
             Material rubber = new Material(rubberShader);
             rubber.SetColor("_BaseColor", WireColors[index]);
-            rubber.SetFloat("_Smoothness", 0.18f);
+            rubber.SetFloat("_Smoothness", 0.34f);
             rubber.SetColor("_EmissionColor", WireColors[index] * 0.08f);
             rubber.EnableKeyword("_EMISSION");
             wireMaterials[index] = rubber;
@@ -447,9 +450,13 @@ public class GeneratorWires : MonoBehaviour
         if (!wires[index].enabled)
             return;
 
-        Vector3 bend = outward * Mathf.Min(length * 0.20f, panelHeight * (0.05f + index * 0.007f));
-        Vector3 first = Vector3.Lerp(start, end, 0.23f) + bend;
-        Vector3 second = Vector3.Lerp(start, end, 0.72f) + bend;
+        // Leave the terminals vertically, with slack and clearance where cables cross.
+        float span = Mathf.Min(length, panelHeight);
+        float drop = Mathf.Max(0f, Vector3.Dot(start - end, up));
+        Vector3 bend = outward * (span * (.055f + index * .035f));
+        Vector3 slack = (panelView * Vector3.right) * (span * (index % 2 == 0 ? .045f : -.045f));
+        Vector3 first = Vector3.Lerp(start, end, .08f) - up * (drop * .38f) + bend + slack;
+        Vector3 second = Vector3.Lerp(start, end, .92f) + up * (drop * .29f) + bend + slack * .55f;
         Transform wireTransform = wires[index].transform;
         for (int section = 0; section <= WireSections; section++)
         {
@@ -535,6 +542,7 @@ public class GeneratorWires : MonoBehaviour
         if (!IsOpen)
             return;
 
+        ClosedFrame = Time.frameCount;
         PlaySound(closePanelSound);
 
         if (dragged >= 0)

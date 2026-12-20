@@ -6,6 +6,7 @@ public class BoardedDoor : MonoBehaviour
 {
     [Header("Boards & Nails")]
     public GameObject[] boards = Array.Empty<GameObject>();
+    [Tooltip("Two nails per board, in board order: A1, A2, B1, B2")]
     public Nail[] nails = Array.Empty<Nail>();
 
     [Header("Door")]
@@ -59,23 +60,16 @@ public class BoardedDoor : MonoBehaviour
 
     public void OnNailPulled(Nail nail)
     {
-        if (doorOpened || Array.IndexOf(nails, nail) < 0)
+        int index = Array.IndexOf(nails, nail);
+        if (doorOpened || index < 0 || !nail.isPulled)
             return;
-
-        foreach (GameObject board in boards)
-        {
-            if (board == null || !nail.transform.IsChildOf(board.transform))
-                continue;
-
-            if (!Array.Exists(nails, other => other != null && !other.isPulled &&
-                other.transform.IsChildOf(board.transform)))
-            {
-                DropBoard(board);
-            }
-            break;
-        }
-
-        if (Array.Exists(nails, other => other != null && !other.isPulled))
+        int partner = index ^ 1;
+        int boardIndex = index / 2;
+        if (partner >= nails.Length || !nails[partner] || !nails[partner].isPulled ||
+            boardIndex >= boards.Length || !boards[boardIndex])
+            return;
+        DropBoard(boards[boardIndex]);
+        if (Array.Exists(nails, other => !other || !other.isPulled))
             return;
 
         doorOpened = true;
@@ -88,6 +82,7 @@ public class BoardedDoor : MonoBehaviour
         Rigidbody rb = board.GetComponent<Rigidbody>();
         if (rb != null)
         {
+            board.transform.SetParent(null, true);
             rb.isKinematic = false;
             // Добавляем случайный крутящий момент для реалистичного падения
             rb.AddForce(Vector3.down * 3f + transform.forward * 1f, ForceMode.Impulse);

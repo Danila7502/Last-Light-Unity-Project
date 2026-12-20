@@ -34,7 +34,47 @@ public class KeypadController : MonoBehaviour
         if (codePanel != null) codePanel.SetActive(false);
         foreach (var field in inputFields)
         {
-            if (field != null) field.contentType = TMP_InputField.ContentType.IntegerNumber;
+            if (!field) continue;
+            field.characterLimit = 1;
+            field.readOnly = true;
+        }
+    }
+
+    // Handle a complete frame of input in order, even when two digits arrive together.
+    public static int ClosedFrame = -1;
+    void Update()
+    {
+        if (!IsPanelOpen || !codePanel.activeInHierarchy) return;
+        if (Input.GetKeyDown(KeyCode.Escape)) { CloseKeypad(); return; }
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            if (!IsInvoking(nameof(CloseKeypad))) CheckCode();
+            return;
+        }
+        string keys = Input.inputString;
+        if (Input.GetKeyDown(KeyCode.Delete) || (Input.GetKeyDown(KeyCode.Backspace) && !keys.Contains("\b")))
+            keys += "\b";
+        if (keys.Length == 0) return;
+        var selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+        int index = System.Array.FindIndex(inputFields, f => f && f.gameObject == selected);
+        if (index < 0) return;
+        foreach (char key in keys)
+        {
+            if (key >= '0' && key <= '9')
+            {
+                inputFields[index].text = key.ToString();
+                index = Mathf.Min(index + 1, inputFields.Length - 1);
+            }
+            else if (key == '\b')
+            {
+                bool empty = inputFields[index].text.Length == 0;
+                inputFields[index].text = "";
+                index = Mathf.Max(0, index - 1);
+                if (empty) inputFields[index].text = "";
+            }
+            else continue;
+            inputFields[index].Select();
+            inputFields[index].ActivateInputField();
         }
     }
 
@@ -120,6 +160,8 @@ public class KeypadController : MonoBehaviour
 
     public void CloseKeypad()
     {
+        CancelInvoke(nameof(CloseKeypad));
+        ClosedFrame = Time.frameCount;
         IsPanelOpen = false;
         if (codePanel != null) codePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
@@ -129,6 +171,6 @@ public class KeypadController : MonoBehaviour
         if (movement != null) movement.enabled = true;
     }
 
-    public void OnConfirmButton() => CheckCode();
+    public void OnConfirmButton() { if (!Input.GetKeyDown(KeyCode.Return) && !Input.GetKeyDown(KeyCode.KeypadEnter)) CheckCode(); }
     public void OnCloseButton() => CloseKeypad();
 }

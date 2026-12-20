@@ -66,8 +66,14 @@ public class CrowbarManager : MonoBehaviour
         crowbarModel.localRotation = Quaternion.Slerp(crowbarModel.localRotation, targetRot, Time.deltaTime * currentSpeed);
     }
 
+    public void Stow()
+    {
+        if (IsEquipped) ToggleEquip();
+    }
+
     private void ToggleEquip()
     {
+        if (!IsEquipped) GetComponent<HammerManager>()?.Stow();
         IsEquipped = !IsEquipped;
 
         if (crowbarModel != null)

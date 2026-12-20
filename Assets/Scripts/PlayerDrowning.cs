@@ -223,7 +223,7 @@ public class PlayerDrowning : MonoBehaviour
 
         if (drowningText != null) drowningText.SetActive(false);
         
-        StartCoroutine(fadeController.FadeIn());
+        StartCoroutine(fadeController.OpenEyes());
 
         isDrowning = false;
         isInWater = false;

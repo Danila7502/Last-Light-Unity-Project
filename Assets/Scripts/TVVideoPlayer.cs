@@ -29,6 +29,13 @@ public class TVVideoPlayer : MonoBehaviour
         }
     }
 
+    public void PowerOff()
+    {
+        isPlaying = false;
+        if (videoPlayer) videoPlayer.Stop();
+        if (generatorPowerEffects) generatorPowerEffects.TurnOffTV();
+    }
+
     public void TryPlayVideo()
     {
         if (isPlaying) return;

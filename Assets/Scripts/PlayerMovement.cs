@@ -22,6 +22,16 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private Vector3 velocity;
     private float xRotation;
+
+    public void WakeAt(Vector3 position, Quaternion facing)
+    {
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, facing);
+        velocity = Vector3.zero;
+        xRotation = 0;
+        cameraHolder.localRotation = Quaternion.identity;
+        controller.enabled = true;
+    }
     private float standingHeight;
     private Vector3 standingCenter;
     private float standingCameraY;

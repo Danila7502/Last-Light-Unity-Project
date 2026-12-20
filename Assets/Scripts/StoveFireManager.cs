@@ -25,6 +25,8 @@ public class StoveFireManager : MonoBehaviour
     public AudioClip placeWoodSound;
     public AudioClip matchStrikeLoopSound;
     public AudioClip fireIgnitionSound;
+    public AudioClip fireCrackleLoop;
+    [Range(0, 1)] public float crackleVolume = .4f;
 
     [Header("Механика розжига")]
     [Tooltip("Сколько секунд нужно удерживать E")]
@@ -49,6 +51,7 @@ public class StoveFireManager : MonoBehaviour
 
     void Start()
     {
+        isSequenceActive = false;
         if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.spatialBlend = 1f;
         audioSource.minDistance = 2f;
@@ -71,8 +74,7 @@ public class StoveFireManager : MonoBehaviour
         // Отображаем прогресс розжига
         if (isLighting)
         {
-            int progress = Mathf.RoundToInt(GetLightingProgress() * 100f);
-            return $"Разжигаем огонь… {progress}%";
+            return "Разжигаем огонь…";
         }
 
         List<string> missing = new List<string>();
@@ -193,7 +195,22 @@ public class StoveFireManager : MonoBehaviour
 
         // Включаем огонь
         if (fireEffectInStove != null) fireEffectInStove.SetActive(true);
+        FindFirstObjectByType<WindowHaunting>()?.OnFireLit();
+        FindFirstObjectByType<HammerManager>()?.OnFireLit();
+        StartCoroutine(ThoughtsAfterFire());
         if (fireIgnitionSound != null) audioSource.PlayOneShot(fireIgnitionSound);
+        if (fireCrackleLoop)
+        {
+            var crackle = gameObject.AddComponent<AudioSource>();
+            crackle.clip = fireCrackleLoop;
+            crackle.loop = true;
+            crackle.spatialBlend = 1;
+            crackle.minDistance = 1.3f;
+            crackle.maxDistance = 9;
+            crackle.rolloffMode = AudioRolloffMode.Linear;
+            crackle.volume = crackleVolume;
+            crackle.Play();
+        }
 
         // Закрываем и блокируем нижнюю дверцу навсегда
         if (stoveDoors != null)
@@ -202,6 +219,18 @@ public class StoveFireManager : MonoBehaviour
         }
 
         Debug.Log("Огонь разведен!");
+    }
+
+    private System.Collections.IEnumerator ThoughtsAfterFire()
+    {
+        ThoughtsManager.TriggerThought("fire_relief");
+        yield return new WaitForSecondsRealtime(4.5f);
+        while (ThoughtsManager.IsShowing("fire_relief")) yield return null;
+        ThoughtsManager.TriggerThought("fire_lamp");
+        yield return new WaitForSecondsRealtime(2.5f);
+        while (ThoughtsManager.IsShowing("fire_lamp")) yield return null;
+        ThoughtsManager.TriggerThought("fire_hammer");
+        FindFirstObjectByType<HammerManager>()?.Reveal();
     }
 
     private bool HasItem(Item item)

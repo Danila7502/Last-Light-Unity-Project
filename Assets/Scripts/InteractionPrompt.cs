@@ -7,11 +7,13 @@ public class InteractionPrompt : MonoBehaviour
     public float range = 3f;
     public Camera playerCamera;
     private CrowbarManager crowbar;
+    private HammerManager hammer;
     private PlayerInteraction interaction;
 
     private void Start()
     {
         crowbar = playerCamera.GetComponentInParent<CrowbarManager>();
+        hammer = playerCamera.GetComponentInParent<HammerManager>();
         interaction = playerCamera.GetComponentInParent<PlayerInteraction>();
     }
 
@@ -42,7 +44,7 @@ public class InteractionPrompt : MonoBehaviour
                 else
                 {
                     float progress = interaction != null ? interaction.GetPryProgress(nail) : 0f;
-                    promptText.text = progress > 0f ? $"Выдёргиваем гвоздь… {Mathf.RoundToInt(progress * 100f)}%"
+                    promptText.text = progress > 0f ? "Выдёргиваем гвоздь…"
                         : "Удерживайте E — вытащить гвоздь";
                 }
                 
@@ -84,16 +86,46 @@ public class InteractionPrompt : MonoBehaviour
             }
 
             // --- 2. Обычный предмет ---
+            DoorController door = hit.collider.GetComponentInParent<DoorController>();
+            if (door && door.TryGetComponent(out ExitLockPuzzle exit) && exit.Prompt.Length > 0)
+            {
+                promptText.text = exit.Prompt;
+                promptText.enabled = true;
+                return;
+            }
+            if (door && door.SealedForManualDrive)
+            {
+                promptText.text = "Заперто";
+                promptText.enabled = true;
+                return;
+            }
+            if (door && door.isLighthouseDoor && !door.isLocked)
+            {
+                promptText.text = "Нажмите E";
+                promptText.enabled = true;
+                return;
+            }
+            if (door && door.CanBreach && hammer && hammer.FireLit && !hammer.HasHammer)
+            {
+                promptText.text = "Нужен молот";
+                promptText.enabled = true;
+                return;
+            }
+            if (door && door.CanBreach && hammer && hammer.HasHammer)
+            {
+                promptText.text = hammer.Equipped ? "" : hammer.Prompt;
+                promptText.enabled = !hammer.Equipped;
+                return;
+            }
             Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
             if (interactable != null)
             {
                 promptText.text = interactable.GetPrompt();
-                promptText.enabled = true;
+                promptText.enabled = !string.IsNullOrEmpty(promptText.text);
                 return;
             }
 
             // --- 3. Дверь ---
-            DoorController door = hit.collider.GetComponentInParent<DoorController>();
             if (door != null)
             {
                 promptText.text = door.isLocked ? "Заперто" : "Нажмите E";

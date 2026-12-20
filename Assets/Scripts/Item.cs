@@ -7,6 +7,7 @@ public class Item : ScriptableObject
     [TextArea] public string description = "Описание";
     public Sprite icon;
     [TextArea(3, 10)] public string noteText;
+    public AudioClip noteVoice;
     
     [Header("Стаки")]
     [Tooltip("Если true, одинаковые предметы группируются (x2, x3...)")]

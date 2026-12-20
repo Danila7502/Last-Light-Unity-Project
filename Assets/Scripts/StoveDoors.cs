@@ -61,11 +61,7 @@ public class StoveDoors : MonoBehaviour
     {
         if (lowerDoorController == null) return;
 
-        // Закрываем дверцу, если она открыта
-        if (lowerDoorController.IsOpen)
-        {
-            lowerDoorController.Interact();
-        }
+        lowerDoorController.CloseSmoothly(.9f);
 
         // Блокируем взаимодействие навсегда
         lowerDoorController.isLocked = true;

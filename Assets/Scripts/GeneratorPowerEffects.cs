@@ -47,7 +47,7 @@ public class GeneratorPowerEffects : MonoBehaviour
         }
 
         // 2. НАСТРОЙКА ТЕЛЕВИЗОРА
-        if (televisionScreen == null) return;
+        if (televisionScreen == null || screen || DoorController.isBlackoutActive) return;
 
         screen = televisionScreen;
         var lamp = new GameObject("Свечение экрана").AddComponent<Light>();
@@ -85,7 +85,7 @@ public class GeneratorPowerEffects : MonoBehaviour
 
     private void Update()
     {
-        if (staticTexture == null || Time.time < nextFrame)
+        if (DoorController.isBlackoutActive || staticTexture == null || Time.time < nextFrame)
             return;
 
         nextFrame = Time.time + 0.075f;
@@ -148,6 +148,7 @@ public class GeneratorPowerEffects : MonoBehaviour
     /// </summary>
     public void RestoreStaticScreen()
     {
+        if (DoorController.isBlackoutActive) return;
         if (screen != null && screenMaterial != null)
         {
             screen.sharedMaterial = screenMaterial;
@@ -168,6 +169,14 @@ public class GeneratorPowerEffects : MonoBehaviour
     /// <summary>
     /// Полностью выключает телевизор (чёрный экран без свечения)
     /// </summary>
+    public void RestorePower()
+    {
+        if (screen) screen.SetPropertyBlock(null);
+        RestoreStaticScreen();
+        if (screenLight) screenLight.enabled = true;
+        if (staticAudioSource) { staticAudioSource.mute = false; staticAudioSource.Play(); }
+    }
+
     public void TurnOffTV()
     {
         if (screen != null)
@@ -175,10 +184,14 @@ public class GeneratorPowerEffects : MonoBehaviour
             if (originalScreenMaterial != null)
             {
                 screen.sharedMaterial = originalScreenMaterial;
-                screen.sharedMaterial.SetColor("_EmissionColor", Color.black);
-                screen.sharedMaterial.DisableKeyword("_EMISSION");
             }
-            screen.enabled = true;
+            var off = new MaterialPropertyBlock();
+            screen.GetPropertyBlock(off);
+            off.SetTexture("_BaseMap", Texture2D.blackTexture);
+            off.SetTexture("_EmissionMap", Texture2D.blackTexture);
+            off.SetColor("_BaseColor", Color.black);
+            off.SetColor("_EmissionColor", Color.black);
+            screen.SetPropertyBlock(off);
         }
         
         // Отключаем лампочку "Свечение экрана"
@@ -189,7 +202,7 @@ public class GeneratorPowerEffects : MonoBehaviour
         
         if (staticAudioSource != null)
         {
-            staticAudioSource.mute = true;
+            staticAudioSource.Stop();
         }
     }
 }

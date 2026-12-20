@@ -50,6 +50,13 @@ public class Interactable : MonoBehaviour
             ? "Нажмите E — прочитать записку" : promptText;
     }
 
+    public bool reusablePickup;
+    public void RestorePickup()
+    {
+        hasBeenPickedUp = false;
+        gameObject.SetActive(true);
+    }
+
     public virtual void OnInteract()
     {
         // === НОВАЯ ПРОВЕРКА: Если компонент отключён, ничего не делаем ===
@@ -75,7 +82,7 @@ public class Interactable : MonoBehaviour
             hasBeenPickedUp = true; 
 
             // 2. Проигрываем звук
-            if (pickupSound != null && audioSource != null)
+            if (!reusablePickup && pickupSound != null && audioSource != null)
             {
                 audioSource.PlayOneShot(pickupSound);
             }
@@ -94,7 +101,12 @@ public class Interactable : MonoBehaviour
 
             // 5. Уничтожаем объект с задержкой для звука
             float destroyDelay = pickupSound != null ? pickupSound.length : 0.1f;
-            Destroy(gameObject, Mathf.Clamp(destroyDelay, 0.1f, 0.5f));
+            if (reusablePickup)
+            {
+                if (pickupSound) AudioSource.PlayClipAtPoint(pickupSound, transform.position);
+                gameObject.SetActive(false);
+            }
+            else Destroy(gameObject, Mathf.Clamp(destroyDelay, 0.1f, 0.5f));
 
             return;
         }

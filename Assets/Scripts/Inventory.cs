@@ -41,6 +41,10 @@ public class Inventory : MonoBehaviour
             ThoughtsManager.TriggerThought(thoughtId);
         }
         // === ЛОМ ===
+        else if (item.itemName == "Молот")
+        {
+            ThoughtsManager.TriggerThought("hammer_found");
+        }
         else if (item.itemName == "Лом")
         {
             string thoughtId = HasItem("Записка в печи") ? "crowbar_known" : "crowbar_unknown";

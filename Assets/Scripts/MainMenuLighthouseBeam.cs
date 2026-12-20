@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -42,7 +41,6 @@ public sealed class MainMenuLighthouseBeam : MonoBehaviour
     // Базовые значения для восстановления
     private float baseSpotIntensity = 25f;
     private float baseLanternIntensity = 4f;
-    private float baseVisibility = 0.22f;
     private float flickerTime = 0f;
 
     private void Awake()
@@ -98,10 +96,10 @@ public sealed class MainMenuLighthouseBeam : MonoBehaviour
 
         if (beamShader != null)
         {
-            doubleCone = CreateDoubleCone(reach, outerSpotAngle);
+            doubleCone = LighthouseBeamGeometry.CreateDoubleCone(reach, outerSpotAngle);
             fogMaterial = new Material(beamShader);
             fogMaterial.SetColor("_Tint", lightColor);
-            fogMaterial.SetFloat("_Strength", baseVisibility);
+            fogMaterial.SetFloat("_Strength", LighthouseBeamGeometry.LayerStrength(visibility));
             beam.AddComponent<MeshFilter>().sharedMesh = doubleCone;
             var fog = beam.AddComponent<MeshRenderer>();
             fog.sharedMaterial = fogMaterial;
@@ -142,70 +140,9 @@ public sealed class MainMenuLighthouseBeam : MonoBehaviour
             // Дополнительно мерцаем плотностью тумана (луча) для большего реализма
             if (fogMaterial != null)
             {
-                fogMaterial.SetFloat("_Strength", baseVisibility * multiplier);
+                fogMaterial.SetFloat("_Strength", LighthouseBeamGeometry.LayerStrength(visibility) * multiplier);
             }
         }
-    }
-
-    private static Mesh CreateDoubleCone(float length, float angleDegrees)
-    {
-        const int sides = 24;
-        var vertices = new List<Vector3>();
-        var uvs = new List<Vector2>();
-        var triangles = new List<int>();
-        
-        float halfAngleRad = (angleDegrees * 0.5f) * Mathf.Deg2Rad;
-        float maxRadius = length * Mathf.Tan(halfAngleRad);
-        float[] radiusMultipliers = { 0.3f, 0.65f, 1.0f };
-        
-        foreach (float multiplier in radiusMultipliers)
-        {
-            int start = vertices.Count;
-            float currentRadius = maxRadius * multiplier;
-            
-            for (int i = 0; i < sides; i++)
-            {
-                float angle = i * Mathf.PI * 2f / sides;
-                var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
-                
-                vertices.Add(0.2f * direction + Vector3.forward * 0.5f);
-                vertices.Add(currentRadius * direction + Vector3.forward * length);
-                vertices.Add(0.2f * direction - Vector3.forward * 0.5f);
-                vertices.Add(currentRadius * direction - Vector3.forward * length);
-
-                uvs.Add(new Vector2(0f, 0f));
-                uvs.Add(new Vector2(1f, 0f));
-                uvs.Add(new Vector2(0f, 0f));
-                uvs.Add(new Vector2(1f, 0f));
-            }
-
-            for (int i = 0; i < sides; i++)
-            {
-                int current = start + i * 4;
-                int next = start + ((i + 1) % sides) * 4;
-
-                triangles.Add(current);
-                triangles.Add(next);
-                triangles.Add(current + 1);
-                triangles.Add(next);
-                triangles.Add(next + 1);
-                triangles.Add(current + 1);
-
-                triangles.Add(current + 2);
-                triangles.Add(current + 3);
-                triangles.Add(next + 3);
-                triangles.Add(current + 2);
-                triangles.Add(next + 3);
-                triangles.Add(next + 2);
-            }
-        }
-
-        var mesh = new Mesh { name = "Двусторонний свет в тумане (Menu)" };
-        mesh.SetVertices(vertices);
-        mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(triangles, 0);
-        mesh.RecalculateNormals();
-        return mesh;
     }
 
     private void OnDestroy()

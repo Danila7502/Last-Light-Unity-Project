@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(-200)]
 public class ThoughtsManager : MonoBehaviour
 {
     [System.Serializable]
@@ -20,11 +21,15 @@ public class ThoughtsManager : MonoBehaviour
     [Header("Звук печати")]
     public AudioClip typeSound;           // Короткий звук щелчка (0.05-0.1 сек)
     [Range(0f, 1f)]
-    public float typeSoundVolume = 0.3f;  // Громкость звука печати
+    public float typeSoundVolume = .008f;  // Громкость звука печати
     [Range(0.8f, 1.2f)]
     public float pitchVariation = 1.05f;  // Вариация высоты тона для естественности
 
     private AudioSource typeAudioSource;
+    [SerializeField] AudioClip[] thoughtVoices;
+    [SerializeField, Range(0,1)] float voiceVolume = 1f;
+    private AudioSource voice;
+    private readonly Dictionary<string,AudioClip> clips = new Dictionary<string,AudioClip>();
 
     [Header("Настройки отображения")]
     public Font thoughtFont;
@@ -74,6 +79,13 @@ public class ThoughtsManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         
         InitializeThoughts();
+        voice = gameObject.AddComponent<AudioSource>();
+        voice.playOnAwake = false;
+        voice.spatialBlend = 0f;
+        voice.priority = 32;
+        if (thoughtVoices != null)
+            foreach (var clip in thoughtVoices)
+                if (clip) clips[clip.name] = clip;
 
         // Создаём AudioSource для звука печати
         typeAudioSource = gameObject.AddComponent<AudioSource>();
@@ -295,7 +307,11 @@ public class ThoughtsManager : MonoBehaviour
         allThoughts.Add(new Thought { id = "crate_opened", text = "371... Подошел...", typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f });
 
         allThoughts.Add(new Thought { 
-            id = "door_locked_narrative", 
+            id = "return_to_lamp", text = "Нужно вернуться к лампе...",
+            typeSpeed = .05f, displayTime = 3f
+        });
+        allThoughts.Add(new Thought {
+            id = "door_locked_narrative",
             text = "Черт. Почему дверь закрыта...", 
             typeSpeed = 0.07f, displayTime = 3f, fadeInTime = 0.5f, fadeOutTime = 1f 
         });
@@ -306,7 +322,54 @@ public class ThoughtsManager : MonoBehaviour
             text = "Нужен хоть какой-то свет. Можно разжечь печь...", 
             typeSpeed = 0.07f, displayTime = 4f, fadeInTime = 0.5f, fadeOutTime = 1f 
         });
+        allThoughts.Add(new Thought {
+            id = "fire_relief", text = "Черт... Что это было...",
+            typeSpeed = .05f, displayTime = 2f, fadeOutTime = .65f
+        });
+        allThoughts.Add(new Thought {
+            id = "fire_lamp", text = "Теперь нужно пройти к лампе...",
+            typeSpeed = .03f, displayTime = 1.15f, fadeOutTime = .35f
+        });
+        allThoughts.Add(new Thought {
+            id = "fire_hammer", text = "Нужно что то вроде тяжелого молота...",
+            typeSpeed = .05f, displayTime = 3f
+        });
+        allThoughts.Add(new Thought {
+            id = "exit_house", text = "Нужно открыть входную дверь..."
+        });
+        allThoughts.Add(new Thought {
+            id = "need_picks", text = "Молот тут не поможет... Нужны отмычки..."
+        });
+        allThoughts.Add(new Thought {
+            id = "david_found", text = "Дэвид...", typeSpeed = .14f, displayTime = 2.2f
+        });
+        allThoughts.Add(new Thought {
+            id = "last_watch", text = "Я сменил тебя на посту, сынок.", typeSpeed = .065f, displayTime = 2.5f
+        });
+        allThoughts.Add(new Thought {
+            id = "find_david", text = "Нужно найти Дэвида..."
+        });
+        allThoughts.Add(new Thought {
+            id = "drive_levers", text = "Теперь рычаги...", isRepeatable = true
+        });
+        allThoughts.Add(new Thought {
+            id = "drive_won", text = "Свет держится... Я остановил её."
+        });
+        allThoughts.Add(new Thought {
+            id = "manual_drive", text = "Придется запускать ручным приводом...",
+            typeSpeed = .032f, displayTime = 1.4f
+        });
+        allThoughts.Add(new Thought {
+            id = "lamp_restart", text = "Теперь надо включить лампу...",
+            typeSpeed = .05f, displayTime = 3f
+        });
+        allThoughts.Add(new Thought {
+            id = "hammer_found", text = "Можно попробовать выбить дверь к лампе...",
+            typeSpeed = .05f, displayTime = 3f
+        });
     }
+
+    public static bool IsShowing(string id) => Instance.currentThought?.id == id;
 
     // === ВЫЗВАТЬ МЫСЛЬ ПО ID ===
     public static void TriggerThought(string thoughtId)
@@ -336,6 +399,13 @@ public class ThoughtsManager : MonoBehaviour
         StopAllCoroutines();
         
         currentThought = thought;
+        voice.Stop();
+        if (clips.TryGetValue(thought.id, out var clip))
+        {
+            voice.clip = clip;
+            voice.volume = voiceVolume;
+            voice.Play();
+        }
         displayedText = "";
         currentCharIndex = 0;
         typeTimer = 0f;
@@ -366,7 +436,7 @@ public class ThoughtsManager : MonoBehaviour
                 {
                     // Небольшая вариация высоты тона для естественности
                     typeAudioSource.pitch = 1f + Random.Range(-0.05f, 0.05f) * (pitchVariation - 1f);
-                    typeAudioSource.PlayOneShot(typeSound, typeSoundVolume);
+                    typeAudioSource.PlayOneShot(typeSound);
                 }
             }
 
@@ -384,7 +454,7 @@ public class ThoughtsManager : MonoBehaviour
         isDisplaying = true;
         displayTimer = 0f;
 
-        while (displayTimer < currentThought.displayTime)
+        while (displayTimer < currentThought.displayTime || voice.isPlaying)
         {
             displayTimer += Time.unscaledDeltaTime;
             yield return null;
@@ -461,6 +531,12 @@ public class ThoughtsManager : MonoBehaviour
     {
         if (Instance != null)
         {
+            Instance.StopAllCoroutines();
+            Instance.voice.Stop();
+            Instance.typeAudioSource.Stop();
+            Instance.currentThought = null;
+            Instance.displayedText = "";
+            Instance.isTyping = Instance.isDisplaying = Instance.isFadingOut = false;
             Instance.shownThoughts.Clear();
             Debug.Log("Все мысли сброшены.");
         }
