@@ -275,9 +275,10 @@ public sealed class WindowHaunting : MonoBehaviour
                     // Freeze the current pose and fade from its actual brightness, even mid-entry.
                     float initial = watcher.opacity;
                     if (scrape && initial > .3f) glass.PlayOneShot(scrape);
-                    for (float f = 0; f < 3.2f; f += Time.deltaTime)
+                    const float gazeFadeDuration = 2.5f;
+                    for (float f = 0; f < gazeFadeDuration; f += Time.deltaTime)
                     {
-                        watcher.opacity = Mathf.SmoothStep(initial, 0, f / 3.2f);
+                        watcher.opacity = Mathf.SmoothStep(initial, 0, f / gazeFadeDuration);
                         yield return null;
                     }
                     break;

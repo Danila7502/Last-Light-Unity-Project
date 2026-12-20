@@ -50,15 +50,6 @@ public class Inventory : MonoBehaviour
             string thoughtId = HasItem("Записка в печи") ? "crowbar_known" : "crowbar_unknown";
             ThoughtsManager.TriggerThought(thoughtId);
         }
-        // === ЗАПИСКИ С ЦИФРАМИ (их 3, имя одинаковое) ===
-        else if (item.itemName == "Записка с цифрой")
-        {
-            string thoughtId;
-            if (currentCount == 0) thoughtId = "number_note_1";
-            else if (currentCount == 1) thoughtId = "number_note_2";
-            else thoughtId = "number_note_3"; // <-- ДОБАВЛЕНО: третья записка
-            ThoughtsManager.TriggerThought(thoughtId);
-        }
         // === ДЕТАЛЬ ОТ ГЕНЕРАТОРА ===
         else if (item.itemName == "Деталь от генератора")
         {
